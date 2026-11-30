@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Court Crusher — Weekly Training Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+
+/* ── RESET ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ── SCREEN BASE ── */
+:root {
+  --navy:   #0D1B2A;
+  --blue:   #006EAF;
+  --gold:   #B8892A;
+  --text:   #1C2B3A;
+  --muted:  #5A6A78;
+  --border: #D0DBE5;
+  --bg:     #F2F6FA;
+  --rest:   #EDF7F0;
+  --restborder: #9ED6B4;
+}
+
+body {
+  font-family: 'Inter', Helvetica, Arial, sans-serif;
+  font-size: 10pt;
+  color: var(--text);
+  background: var(--bg);
+  padding: 24px 16px;
+  line-height: 1.45;
+}
+
+.page-wrap {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+/* ── COVER HEADER ── */
+.cover {
+  background: var(--navy);
+  color: #fff;
+  padding: 32px 28px 24px;
+  border-radius: 10px;
+  margin-bottom: 28px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 16px;
+}
+.cover-left .eyebrow {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 8pt;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #5DB8E0;
+  margin-bottom: 6px;
+}
+.cover-left h1 {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 42pt;
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 0.9;
+  color: #fff;
+}
+.cover-left h1 em { color: #5DB8E0; font-style: normal; }
+.cover-left .sub {
+  font-size: 8.5pt;
+  color: rgba(255,255,255,0.5);
+  margin-top: 10px;
+  letter-spacing: 0.04em;
+}
+.cover-right {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: right;
+}
+.stat-item .sv {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 18pt;
+  font-weight: 700;
+  color: #fff;
+  line-height: 1;
+}
+.stat-item .sl {
+  font-size: 7pt;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.38);
+}
+
+/* ── WEEK OVERVIEW GRID ── */
+.week-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  margin-bottom: 28px;
+}
+.wg-cell {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 6px;
+  text-align: center;
+}
+.wg-cell.workout { border-color: var(--blue); }
+.wg-cell.rest    { background: var(--rest); border-color: var(--restborder); }
+.wg-day {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 9pt;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.wg-cell.workout .wg-day { color: var(--blue); }
+.wg-cell.rest .wg-day    { color: #2A8A55; }
+.wg-type {
+  font-size: 7pt;
+  color: var(--muted);
+  margin-top: 3px;
+  font-weight: 500;
+}
+.wg-cell.rest .wg-type { color: #2A8A55; }
+
+/* ── WARNING BAR ── */
+.warn {
+  background: #FFF8E3;
+  border-left: 4px solid var(--gold);
+  padding: 10px 14px;
+  border-radius: 0 6px 6px 0;
+  font-size: 8.5pt;
+  color: #7A5500;
+  margin-bottom: 28px;
+  line-height: 1.5;
+}
+.warn strong { color: #5A3800; }
+
+/* ── DAY SECTION ── */
+.day-section {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+.day-header {
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+.day-label-bar {
+  background: var(--navy);
+  color: #fff;
+  padding: 10px 16px;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 130px;
+}
+.day-name {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 15pt;
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 1;
+}
+.day-num {
+  font-size: 8pt;
+  color: rgba(255,255,255,0.4);
+  letter-spacing: 0.06em;
+}
+.day-title-area {
+  flex: 1;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.day-focus {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 13pt;
+  font-weight: 700;
+  color: var(--navy);
+  text-transform: uppercase;
+}
+.muscle-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+.mtag {
+  font-size: 6.5pt;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: #E8F2FA;
+  color: var(--blue);
+  border: 1px solid #BDD8EE;
+  border-radius: 3px;
+  padding: 1px 5px;
+}
+.day-section.rest-day .day-label-bar { background: #1A5C35; }
+.day-section.rest-day .day-title-area { background: var(--rest); }
+.day-section.rest-day .day-focus { color: #1A5C35; }
+
+/* ── FORMAT STRIP ── */
+.format-strip {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  background: #F7FAFC;
+}
+.fc {
+  flex: 1;
+  padding: 7px 12px;
+  border-right: 1px solid var(--border);
+  font-size: 7.5pt;
+}
+.fc:last-child { border-right: none; }
+.fc-lbl {
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  font-size: 6.5pt;
+  font-weight: 600;
+}
+.fc-val {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 10.5pt;
+  font-weight: 700;
+  color: var(--navy);
+  margin-top: 1px;
+}
+
+/* ── WARM-UP / COOL-DOWN ── */
+.sub-section { padding: 12px 16px; border-bottom: 1px solid var(--border); }
+.sub-label {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 8.5pt;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 7px;
+}
+.prep-list { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.prep-item {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  font-size: 8.5pt;
+  line-height: 1.4;
+}
+.prep-item::before {
+  content: '—';
+  color: var(--blue);
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+/* ── EXERCISE TABLE ── */
+.ex-table { width: 100%; border-collapse: collapse; }
+.ex-table thead tr {
+  background: #F0F5FA;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.ex-table thead th {
+  font-size: 6.5pt;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 5px 10px;
+  text-align: left;
+}
+.ex-table tbody tr { border-bottom: 1px solid var(--border); }
+.ex-table tbody tr:last-child { border-bottom: none; }
+.ex-num-cell {
+  width: 28px;
+  text-align: center;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 13pt;
+  font-weight: 800;
+  color: var(--blue);
+  padding: 10px 6px 10px 10px;
+  vertical-align: top;
+}
+.ex-name-cell { padding: 10px 8px; vertical-align: top; }
+.ex-name {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 11pt;
+  font-weight: 700;
+  color: var(--navy);
+  text-transform: uppercase;
+}
+.ex-muscle {
+  font-size: 6.5pt;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--blue);
+  background: #E8F2FA;
+  border: 1px solid #BDD8EE;
+  border-radius: 3px;
+  padding: 1px 5px;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+.ex-why { font-size: 7.5pt; color: var(--muted); font-style: italic; margin-top: 2px; }
+.ex-how-cell { padding: 10px 10px 10px 4px; vertical-align: top; font-size: 8pt; color: var(--text); line-height: 1.5; }
+.ex-mod { font-size: 7.5pt; color: var(--muted); font-style: italic; margin-top: 4px; }
+
+/* ── REST DAY BODY ── */
+.rest-body { padding: 16px; background: var(--rest); }
+.rest-body p { font-size: 8.5pt; color: #1A5C35; line-height: 1.6; margin-bottom: 10px; }
+.rest-tips-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.rtip {
+  background: #fff;
+  border: 1px solid var(--restborder);
+  border-radius: 5px;
+  padding: 5px 10px;
+  font-size: 7.5pt;
+  color: #1A5C35;
+  font-weight: 500;
+}
+
+/* ── FOOTER RULES ── */
+.footer-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 20px;
+  margin-bottom: 20px;
+}
+.footer-block {
+  background: var(--navy);
+  border-radius: 8px;
+  padding: 14px 16px;
+}
+.footer-block h4 {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 9.5pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #5DB8E0;
+  margin-bottom: 5px;
+}
+.footer-block p { font-size: 7.5pt; color: rgba(255,255,255,0.5); line-height: 1.55; }
+
+/* ── PRINT STYLES ── */
+@media print {
+  body { background: #fff; padding: 0; font-size: 9pt; }
+  .page-wrap { max-width: 100%; }
+  .print-btn { display: none !important; }
+
+  .cover { border-radius: 0; margin-bottom: 16px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .week-grid { margin-bottom: 16px; }
+  .day-section { border-radius: 0; margin-bottom: 0; border-left: none; border-right: none; border-top: none; }
+
+  .day-section { page-break-inside: avoid; }
+  .day-section + .day-section { border-top: 1px solid var(--border); }
+
+  /* Force colours in print */
+  .day-label-bar, .cover, .footer-block,
+  .day-section.rest-day .day-label-bar { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+  .footer-grid { page-break-inside: avoid; }
+  .footer-block { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+/* ── PRINT BUTTON (screen only) ── */
+.print-btn {
+  display: block;
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto 20px;
+  background: var(--navy);
+  color: #fff;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 13pt;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border: none;
+  border-radius: 8px;
+  padding: 14px;
+  cursor: pointer;
+  text-align: center;
+}
+.print-btn:hover { background: #1A2F45; }
+
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">🖨 Print / Save as PDF</button>
+
+<div class="page-wrap">
+
+<!-- COVER -->
+<div class="cover">
+  <div class="cover-left">
+    <div class="eyebrow">Sport Performance Program</div>
+    <h1>Court<br><em>Crusher</em></h1>
+    <div class="sub">Full-Body · 7-Day Rotation · Volleyball & Badminton</div>
+  </div>
+  <div class="cover-right">
+    <div class="stat-item"><div class="sv">3</div><div class="sl">Workout Days</div></div>
+    <div class="stat-item"><div class="sv">40s</div><div class="sl">Work Intervals</div></div>
+    <div class="stat-item"><div class="sv">3–4</div><div class="sl">Circuits</div></div>
+  </div>
+</div>
+
+<!-- WEEK OVERVIEW -->
+<div class="week-grid">
+  <div class="wg-cell workout"><div class="wg-day">Mon</div><div class="wg-type">HIIT A</div></div>
+  <div class="wg-cell rest">   <div class="wg-day">Tue</div><div class="wg-type">Rest</div></div>
+  <div class="wg-cell workout"><div class="wg-day">Wed</div><div class="wg-type">HIIT B</div></div>
+  <div class="wg-cell rest">   <div class="wg-day">Thu</div><div class="wg-type">Rest</div></div>
+  <div class="wg-cell workout"><div class="wg-day">Fri</div><div class="wg-type">HIIT C</div></div>
+  <div class="wg-cell rest">   <div class="wg-day">Sat</div><div class="wg-type">Rest</div></div>
+  <div class="wg-cell rest">   <div class="wg-day">Sun</div><div class="wg-type">Rest</div></div>
+</div>
+
+<!-- WARNING -->
+<div class="warn">
+  <strong>⚠ Plyometric rule:</strong> Form beats speed, every time. Land softly — balls of feet first, roll to heel, knees bent. If form breaks, slow down. Never run two HIIT sessions back-to-back; the schedule already enforces a 48-hour gap.
+</div>
+
+<!-- ══════════════════════════════════
+     MON — HIIT A: Lower Body + Lateral Power
+═══════════════════════════════════ -->
+<div class="day-section">
+  <div class="day-header">
+    <div class="day-label-bar">
+      <span class="day-name">Monday</span>
+      <span class="day-num">Day 1</span>
+    </div>
+    <div class="day-title-area">
+      <div class="day-focus">HIIT A — Lower Body & Lateral Power</div>
+      <div class="muscle-tags">
+        <span class="mtag">Glutes</span>
+        <span class="mtag">Quads</span>
+        <span class="mtag">Hamstrings</span>
+        <span class="mtag">Calves</span>
+        <span class="mtag">Hip Flexors</span>
+        <span class="mtag">Adductors</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="sub-section">
+    <div class="sub-label">Warm-Up — 5 min</div>
+    <ul class="prep-list">
+      <li class="prep-item">High Knees & Butt Kicks — 30 seconds each</li>
+      <li class="prep-item">Lateral Lunges — 10 reps per leg</li>
+      <li class="prep-item">Leg Swings (front/back + side) — 12 reps per direction per leg</li>
+      <li class="prep-item">Inchworms to Push-up — 5 reps</li>
+    </ul>
+  </div>
+
+  <div class="format-strip">
+    <div class="fc"><div class="fc-lbl">Intervals</div><div class="fc-val">40s ON / 20s OFF</div></div>
+    <div class="fc"><div class="fc-lbl">Rounds</div><div class="fc-val">3–4 Circuits</div></div>
+    <div class="fc"><div class="fc-lbl">Between Rounds</div><div class="fc-val">90s Rest</div></div>
+  </div>
+
+  <table class="ex-table">
+    <thead><tr>
+      <th>#</th><th>Exercise</th><th>How to Execute</th>
+    </tr></thead>
+    <tbody>
+      <tr>
+        <td class="ex-num-cell">1</td>
+        <td class="ex-name-cell">
+          <div class="ex-name">Skater Jumps <span class="ex-muscle">Glutes · Adductors · Calves</span></div>
+          <div class="ex-why">Side-to-side court coverage — badminton width and net shuffles.</div>
+        </td>
+        <td class="ex-how-cell">Leap laterally right to left, trailing leg sweeps behind like a speed skater. Immediately explode back right. Go wide and fast while keeping balance.</td>
+      </tr>
+      <tr>
+        <td class="ex-num-cell">2</td>
+        <td class="ex-name-cell">
+          <div class="ex-name">Block Jumps <span class="ex-muscle">Quads · Calves · Hip Flexors</span></div>
+          <div class="ex-why">Net blocking and intercepting high clears.</div>
+        </td>
+        <td class="ex-how-cell">Dip fast, throw arms overhead, jump as high as you can reaching both hands up. Land soft on balls of feet, spring back immediately.</td>
+      </tr>
+      <tr>
+        <td class="ex-num-cell">3</td>
+        <td class="ex-name-cell">
+          <div class="ex-name">Alternating Jump Lunges <span class="ex-muscle">Quads · Hamstrings · Glutes</span></div>
+          <div class="ex-why">Single-leg lunge power for drop shots and centre-court recovery.</div>
+        </td>
+        <td class="ex-how-cell">Start in a lunge. Jump and switch legs in the air, land softly in lunge with opposite foot forward. Torso stays upright the entire time.</td>
+      </tr>
+      <tr>
+        <td class="ex-num-cell">4</td>
+        <td class="ex-name-cell">
+          <div class="ex-name">Quick Feet → Sprawl <span class="ex-muscle">Hip Flexors · Quads · Core</span></div>
+          <div class="ex-why">Trains instant level changes — pre-serve footwork into a low dig.</div>
+        </td>
+        <td class="ex-how-cell">Chop feet in place as fast as possible × 3 seconds. Drop to a sprawl (chest to floor). Pop up. Repeat immediately.</td>
+      </tr>
+      <tr>
+        <td class="ex-num-cell">5</td>
+        <td class="ex-name-cell">
+          <div class="ex-name">Tuck Jumps <span class="ex-muscle">Quads · Hip Flexors · Core</span></div>
+          <div class="ex-why">Maximum lower-body explosiveness for aerial attacks.</div>
+        </td>
+        <td class="ex-how-cell">Jump straight up, pull knees to chest at the peak. Land soft with bent knees and spring back without pausing.
+          <div class="ex-mod">Modification: Bodyweight squat jumps if tuck jumps are hard on the joints.</div>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="sub-section">
+    <div class="sub-label">Cool-Down — 5 min</div>
+    <ul class="prep-list">
+      <li class="prep-item">Light walking to drop heart rate</li>
+      <li class="prep-item">Static stretches — quads, hamstrings, calves, hip flexors (30s each)</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     TUE — REST
+═══════════════════════════════════ -->
+<div class="day-section rest-day">
+  <div class="day-header">
+    <div class="day-label-bar">
+      <span class="day-name">Tuesday</span>
+      <span class="day-num">Day 2</span>
+    </div>
+    <div class="day-title-area">
+      <div class="day-focus">Rest — Active Recovery</div>
+    </div>
+  </div>
+  <div class="rest-body">
+    <p>Your legs took a serious hit on Monday. Let them rebuild. Plyometrics stress the nervous system hard — 48 hours is the minimum recovery window, not a suggestion.</p>
+    <div class="rest-tips-row">
+      <div class="rtip">🚶 Easy walk only</div>
+      <div class="rtip">💧 Stay hydrated</div>
+      <div class="rtip">🧘 Foam roll quads & calves</div>
+      <div class="rtip">😴 Prioritize sleep</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     WED — HIIT B: Upper Body + Core
+═══════════════════════════════════ -->
+<div class="day-section">
+  <div class="day-header">
+    <div class="day-label-bar">
+      <span class="day-name">Wednesday</span>
+      <span class="day-num">Day 3</span>
+    </div>
+    <div class="day-title-area">
+      <div class="day-focus">HIIT B — Upper Body & Core Power</div>
+      <div class="muscle-tags">
+        <span class="mtag">Chest</span>
+        <span class="mtag">Shoulders</span>
+        <span class="mtag">Triceps</span>
+        <span class="mtag">Back</span>
+        <span class="mtag">Biceps</span>
+        <span class="mtag">Core</span>
+        <span class="mtag">Obliques</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="sub-section">
+    <div class="sub-label">Warm-Up — 5 min</div>
+    <ul class="prep-list">
+      <li class="prep-item">Arm Circles (forward + backward) — 20 seconds each direction</li>
+      <li class="prep-item">Torso Twists — 20 reps</li>
+      <li class="prep-item">Band Pull-Apart or shoulder cross-body swings — 15 reps</li>
+      <li class="prep-item">Cat-Cow × 8 reps + Plank hold × 20 seconds</li>
+    </ul>
+  </div>
+
+  <div class="format-strip">
+    <div class="fc"><div class="fc-lbl">Intervals</div><div class="fc-val">40s ON / 20s OFF</div></div>
+    <div class="fc"><div class="fc-lbl">Rounds</div><div class="fc-val">3–4 Circuits</div></div>
+    <div class="fc"><div class="fc-lbl">Between Rounds</div><div class="fc-val">90s Rest</div></div>
+  </div>
+
+  <table class="ex-table">
+    <thead><tr>
+      <th>#</th><th>Exercise</th><th>How to Execute</th>
+    </tr></thead>
+    <tbody>
+      <tr>
+        <td class="ex-num-cell">1</td>
+        <td class="ex-name-cell">
+          <div class="ex-name">Explosive Push-Up Claps <span class="ex-muscle">Chest · Triceps · Shoulders</span></div>
+          <div class="ex-why">Trains the snap of power through the upper body — the same burst you use when spiking or smashing.</div>
+        </td>
+        <td class="ex-how-cell">Lower into a push-up, then explode upward hard enough to clap your hands before landing. Control the descent. Modification: explosive push-ups without the clap if needed.</td>
+      </tr>
+      <tr>
+        <td class="ex-num-cell">2</td>
+        <td class="ex-name-cell">
+          <div class="ex-name">Pike Push-Ups <span class="ex-muscle">Shoulders · Triceps · Upper Back</span></div>
+          <div class="ex-why">Overhead pressing strength — directly transfers to serving power and reach.</div>
+        </td>
+        <td class="ex-how-cell">Start in a downward-dog position (hips high). Bend elbows and lower your head toward the floor between your hands. Push back up. Keep the hips elevated throughout.</td>
+      </tr>
+      <tr>
+        <td class="ex-num-cell">3</td>
+        <td class="ex-name-cell">
+          <div class="ex-name">Rotational Air Slams <span class="ex-muscle">Obliques · Core · Shoulders</span></div>
+          <div class="ex-why">The actual source of smash and spike power comes from hip/core rotation, not arm strength.</div>
+        </td>
+        <td class="ex-how-cell">Clasp hands together. Rotate and raise to one side, then drive diagonally hard across your body to the opposite hip — like slamming a ball. Alternate sides each rep. Feet stay planted.</td>
+      </tr>
+      <tr>
+        <td class="ex-num-cell">4</td>
+        <td class="ex-name-cell">
+          <div class="ex-name">Prone Superman Holds <span class="ex-muscle">Lower Back · Glutes · Rear Deltoids</span></div>
+          <div class="ex-why">Builds the posterior chain — your counterbalance for all the forward-reaching sport movements.</div>
+        </td>
+        <td class="ex-how-cell">Lie face down. Simultaneously lift arms, chest, and legs off the ground, squeezing glutes and upper back. Hold 2–3 seconds at the top. Lower with control and repeat.</td>
+      </tr>
+      <tr>
+        <td class="ex-num-cell">5</td>
+        <td class="ex-name-cell">
+          <div class="ex-name">Bicycle Crunches <span class="ex-muscle">Rectus Abdominis · Obliques · Hip Flexors</span></div>
+          <div class="ex-why">Rotational core endurance — keeping your trunk stable and powerful through every rally.</div>
+        </td>
+        <td class="ex-how-cell">Hands behind head, legs off floor. Bring opposite elbow to opposite knee in a slow, controlled rotation. Don't rush — the slower the rotation, the harder the work.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="sub-section">
+    <div class="sub-label">Cool-Down — 5 min</div>
+    <ul class="prep-list">
+      <li class="prep-item">Child's pose — hold 45 seconds</li>
+      <li class="prep-item">Thread-the-needle stretch (thoracic rotation) — 30s per side</li>
+      <li class="prep-item">Doorframe or floor chest stretch — 30 seconds</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     THU — REST
+═══════════════════════════════════ -->
+<div class="day-section rest-day">
+  <div class="day-header">
+    <div class="day-label-bar">
+      <span class="day-name">Thursday</span>
+      <span class="day-num">Day 4</span>
+    </div>
+    <div class="day-title-area">
+      <div class="day-focus">Rest — Mid-Week Recovery</div>
+    </div>
+  </div>
+  <div class="rest-body">
+    <p>Upper body and core need time to repair. Don't undo Wednesday's work by adding extra training today.</p>
+    <div class="rest-tips-row">
+      <div class="rtip">🧘 Stretch shoulders & back</div>
+      <div class="rtip">💧 Hydrate well</div>
+      <div class="rtip">🍗 High-protein meals</div>
+      <div class="rtip">😴 8+ hrs sleep</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     FRI — HIIT C: Full-Body Agility + Speed
+═══════════════════════════════════ -->
+<div class="day-section">
+  <div class="day-header">
+    <div class="day-label-bar">
+      <span class="day-name">Friday</span>
+      <span class="day-num">Day 5</span>
+    </div>
+    <div class="day-title-area">
+      <div class="day-focus">HIIT C — Full-Body Agility & Speed</div>
+      <div class="muscle-tags">
+        <span class="mtag">Full Body</span>
+        <span class="mtag">Coordination</span>
+        <span class="mtag">Cardiovascular</span>
+        <span class="mtag">Quads</span>
+        <span class="mtag">Core</span>
+        <span class="mtag">Shoulders</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="sub-section">
+    <div class="sub-label">Warm-Up — 5 min</div>
+    <ul class="prep-list">
+      <li class="prep-item">Jog in place → 4 × 5-second sprint bursts</li>
+      <li class="prep-item">Hip Circles — 10 reps per leg</li>
+      <li class="prep-item">Walking Quad Pulls — 10 reps per side</li>
+      <li class="prep-item">Shoulder rolls + wrist circles — 20 seconds each</li>
+    </ul>
+  </div>
+
+  <div class="format-strip">
+    <div class="fc"><div class="fc-lbl">Intervals</div><div class="fc-val">40s ON / 20s OFF</div></div>
+    <div class="fc"><div class="fc-lbl">Rounds</div><div class="fc-val">3–4 Circuits</div></div>
+    <div class="fc"><div class="fc-lbl">Between Rounds</div><div class="fc-val">90s Rest</div></div>
+  </div>
+
+  <table class="ex-table">
+    <thead><tr>
+      <th>#</th><th>Exercise</th><th>How to Execute</th>
+    </tr></thead>
+    <tbody>
+      <tr>
+        <td class="ex-num-cell">1</td>
+        <td class="ex-name-cell">
+          <div class="ex-name">T-Drill Shuffle <span class="ex-muscle">Quads · Glutes · Calves</span></div>
+          <div class="ex-why">Multidirectional change-of-direction to cover every corner of the court.</div>
+        </td>
+        <td class="ex-how-cell">Sprint 5 steps forward, shuffle 3 right, shuffle 6 left, shuffle 3 right back to centre, backpedal to start. Repeat the pattern non-stop. Weight low, steps quick.</td>
+      </tr>
+      <tr>
+        <td class="ex-num-cell">2</td>
+        <td class="ex-name-cell">
+          <div class="ex-name">Burpee with Overhead Clap <span class="ex-muscle">Chest · Shoulders · Core · Quads</span></div>
+          <div class="ex-why">Full-body conditioning while building the explosive hip extension behind attacking shots.</div>
+        </td>
+        <td class="ex-how-cell">Burpee — chest to floor, push up, jump and clap hands overhead (simulates an overhead swing). Land soft and flow directly into the next rep.</td>
+      </tr>
+      <tr>
+        <td class="ex-num-cell">3</td>
+        <td class="ex-name-cell">
+          <div class="ex-name">Broad Jump → Sprint Back <span class="ex-muscle">Quads · Glutes · Hamstrings</span></div>
+          <div class="ex-why">Forward burst power with immediate transition speed — attack, then reset.</div>
+        </td>
+        <td class="ex-how-cell">Swing arms and jump forward as far as possible off both feet. Land soft. Sprint back to start. Repeat for the full interval.</td>
+      </tr>
+      <tr>
+        <td class="ex-num-cell">4</td>
+        <td class="ex-name-cell">
+          <div class="ex-name">180° Jump Squats <span class="ex-muscle">Quads · Glutes · Core · Balance</span></div>
+          <div class="ex-why">Body reorientation mid-air — back-court recovery and rapid net pivots.</div>
+        </td>
+        <td class="ex-how-cell">Squat down, jump explosively rotating 180° in the air, land in squat facing the other direction. Immediately reverse the spin back. Every landing quiet and controlled.</td>
+      </tr>
+      <tr>
+        <td class="ex-num-cell">5</td>
+        <td class="ex-name-cell">
+          <div class="ex-name">Mountain Climbers <span class="ex-muscle">Core · Hip Flexors · Shoulders</span></div>
+          <div class="ex-why">Cardiovascular endurance + core stability under fatigue — exactly what the end of a long rally demands.</div>
+        </td>
+        <td class="ex-how-cell">Hold a push-up position. Drive knees to chest alternately as fast as you can without letting the hips rise or sag. Keep shoulders directly over wrists.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="sub-section">
+    <div class="sub-label">Cool-Down — 5 min</div>
+    <ul class="prep-list">
+      <li class="prep-item">Light walking to bring heart rate down</li>
+      <li class="prep-item">Pigeon pose or figure-four stretch — 45s per side</li>
+      <li class="prep-item">Standing calf stretch + shoulder cross-body stretch — 30s each</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     SAT — REST
+═══════════════════════════════════ -->
+<div class="day-section rest-day">
+  <div class="day-header">
+    <div class="day-label-bar">
+      <span class="day-name">Saturday</span>
+      <span class="day-num">Day 6</span>
+    </div>
+    <div class="day-title-area">
+      <div class="day-focus">Rest — Pre-Weekend Recovery</div>
+    </div>
+  </div>
+  <div class="rest-body">
+    <p>Three full sessions completed. Your body is in repair mode — let it finish the job. Active sport (a casual game, a swim) is fine if you feel good, but no additional HIIT.</p>
+    <div class="rest-tips-row">
+      <div class="rtip">🏸 Casual sport is fine</div>
+      <div class="rtip">🧊 Ice any sore joints</div>
+      <div class="rtip">🍌 Carb up for recovery</div>
+      <div class="rtip">😴 Sleep 8+ hrs</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     SUN — REST
+═══════════════════════════════════ -->
+<div class="day-section rest-day">
+  <div class="day-header">
+    <div class="day-label-bar">
+      <span class="day-name">Sunday</span>
+      <span class="day-num">Day 7</span>
+    </div>
+    <div class="day-title-area">
+      <div class="day-focus">Rest — Full Reset</div>
+    </div>
+  </div>
+  <div class="rest-body">
+    <p>End of the week. Full reset so Monday hits at 100%. Optional: 20 minutes of light yoga or full-body stretching — anything that doesn't spike heart rate.</p>
+    <div class="rest-tips-row">
+      <div class="rtip">🧘 Yoga or stretch session</div>
+      <div class="rtip">🍳 Protein-rich meals</div>
+      <div class="rtip">📋 Plan next week</div>
+      <div class="rtip">😴 Early night</div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER RULES -->
+<div class="footer-grid">
+  <div class="footer-block">
+    <h4>48-Hour Rule</h4>
+    <p>Never HIIT two days in a row. The schedule enforces it — Mon, Wed, Fri with rest between. Don't move sessions around and lose the gap.</p>
+  </div>
+  <div class="footer-block">
+    <h4>Surface Matters</h4>
+    <p>Court, gym mat, track, or grass only. Plyometrics on concrete will damage your knees and shins over time — not worth it.</p>
+  </div>
+  <div class="footer-block">
+    <h4>Progress Tracking</h4>
+    <p>Start at 3 circuits. Only add the 4th when you can complete round 3 with clean form on every exercise, every rep.</p>
+  </div>
+  <div class="footer-block">
+    <h4>Muscle Coverage</h4>
+    <p>Mon hits lower body. Wed hits upper body + core. Fri ties it together with full-body agility. All major muscle groups covered across the week.</p>
+  </div>
+</div>
+
+</div><!-- /page-wrap -->
+</body>
+</html>

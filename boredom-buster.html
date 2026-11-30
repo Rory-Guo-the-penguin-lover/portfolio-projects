@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Boredom Buster</title>
+<meta name="description" content="366 specific things to do when you're bored, with instructions. Filter by kind and by how long you've actually got." />
+<meta name="theme-color" content="#0F1113" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+
+<style>
+/* ═══ TOKENS ══════════════════════════════════════════════ */
+:root{
+  --void:    #0F1113;
+  --surface: #16191C;
+  --raise:   #1D2125;
+  --edge:    rgba(238,236,229,.09);
+  --edge-2:  rgba(238,236,229,.17);
+  --fg:      #EEECE5;
+  --fg-2:    rgba(238,236,229,.60);
+  --fg-3:    rgba(238,236,229,.36);
+  --fg-4:    rgba(238,236,229,.18);
+
+  --serif: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
+  --sans:  'Instrument Sans', system-ui, -apple-system, sans-serif;
+
+  --pad: clamp(1.15rem, 5vw, 2rem);
+  --shell: 620px;
+  --ease: cubic-bezier(.22,.61,.36,1);
+}
+
+*,*::before,*::after{ box-sizing:border-box; margin:0; padding:0; }
+html{ -webkit-text-size-adjust:100%; }
+
+body{
+  min-height:100dvh;
+  background:var(--void);
+  color:var(--fg);
+  font-family:var(--sans);
+  font-size:16px;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding:0 var(--pad) 4rem;
+}
+
+:focus-visible{ outline:2px solid var(--fg); outline-offset:3px; border-radius:3px; }
+button{ font-family:inherit; font-size:inherit; color:inherit; background:none; border:none; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+
+/* micro-label: the one typographic device used throughout */
+.micro{
+  font-size:.6875rem;
+  font-weight:600;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  font-variant-numeric:tabular-nums;
+}
+
+/* ═══ DECK METER — a hairline that retreats as the deck empties ═══ */
+.meter{ position:fixed; top:0; left:0; right:0; height:2px; background:var(--fg-4); z-index:40; }
+.meter i{ display:block; height:100%; background:var(--fg); width:100%; transition:width .5s var(--ease); }
+
+/* ═══ SHELL ═══ */
+.shell{ width:min(var(--shell),100%); display:flex; flex-direction:column; margin-block:auto; }
+
+.top{
+  display:flex; align-items:baseline; justify-content:space-between;
+  padding:2.2rem 0 1.1rem;
+  border-bottom:1px solid var(--edge);
+  margin-bottom:2.4rem;
+}
+.mark{ font-family:var(--serif); font-size:1.15rem; letter-spacing:.005em; }
+.mark em{ font-style:italic; color:var(--fg-2); }
+.serial{ color:var(--fg-3); }
+
+/* ═══ CARD ═══ */
+.card{
+  background:var(--surface);
+  border:1px solid var(--edge);
+  border-radius:18px;
+  padding:1.6rem 1.6rem 0;
+  position:relative;
+  overflow:hidden;
+}
+.card::before{
+  content:''; position:absolute; inset:0 0 auto; height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.14),transparent);
+}
+
+.card-meta{ display:flex; align-items:center; gap:.75rem; margin-bottom:1.5rem; }
+.card-meta .dot{ width:7px; height:7px; border-radius:50%; background:var(--tint,var(--fg)); flex:none; }
+.card-meta .kind{ color:var(--tint,var(--fg)); }
+.card-meta .hr{ flex:1; height:1px; background:var(--edge); }
+.card-meta .dur{ color:var(--fg-3); }
+
+.task{
+  font-family:var(--serif);
+  font-weight:400;
+  font-size:clamp(1.9rem,6.4vw,2.85rem);
+  line-height:1.07;
+  letter-spacing:-.018em;
+  text-wrap:balance;
+  margin-bottom:1rem;
+}
+
+.how{
+  color:var(--fg-2);
+  font-size:.9375rem;
+  line-height:1.62;
+  max-width:44ch;
+  padding-bottom:1.6rem;
+}
+
+.card-foot{
+  display:flex; align-items:center; justify-content:space-between; gap:1rem;
+  border-top:1px solid var(--edge);
+  margin:0 -1.6rem;
+  padding:.9rem 1.6rem;
+  background:rgba(0,0,0,.16);
+  min-height:56px;
+}
+.needs{ display:flex; align-items:baseline; gap:.6rem; min-width:0; }
+.needs .lbl{ color:var(--fg-3); flex:none; }
+.needs .val{ color:var(--fg-2); font-size:.875rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+.tools{ display:flex; gap:.15rem; flex:none; }
+.tool{
+  width:36px; height:36px; border-radius:9px; color:var(--fg-3);
+  display:grid; place-items:center;
+  transition:color .16s, background-color .16s;
+}
+.tool:hover{ color:var(--fg); background:rgba(255,255,255,.06); }
+.tool svg{ width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+.tool[aria-pressed="true"]{ color:var(--fg); }
+.tool[aria-pressed="true"] svg{ fill:currentColor; }
+
+.reset{
+  display:none;
+  border:1px solid var(--edge-2); border-radius:100px;
+  padding:.58rem 1.15rem; color:var(--fg); font-size:.875rem; font-weight:500;
+  margin-bottom:1.6rem;
+  transition:background-color .16s;
+}
+.reset:hover{ background:rgba(255,255,255,.06); }
+
+/* empty state — an empty screen is an invitation to act */
+.card.void{ padding-bottom:0; }
+.card.void .reset{ display:inline-block; }
+.card.void .how{ padding-bottom:1rem; }
+.card.void .card-foot{ display:none; }
+.card.void .task{ font-family:var(--sans); font-size:1.25rem; line-height:1.4; letter-spacing:0; color:var(--fg-2); }
+.card.void .card-meta .kind{ color:var(--fg-3); }
+
+/* staggered entrance — one orchestrated moment, not scattered effects */
+@keyframes rise{ from{ opacity:0; transform:translateY(9px); } to{ opacity:1; transform:none; } }
+.card.enter .card-meta{ animation:rise .38s var(--ease) both; }
+.card.enter .task     { animation:rise .44s var(--ease) .04s both; }
+.card.enter .how      { animation:rise .44s var(--ease) .09s both; }
+.card.enter .card-foot{ animation:rise .44s var(--ease) .13s both; }
+.card.leave{ opacity:.25; transition:opacity .14s linear; }
+
+/* ═══ PRIMARY ACTION ═══ */
+.next{
+  margin:1.6rem 0 0;
+  align-self:stretch;
+  background:var(--fg);
+  color:var(--void);
+  border-radius:100px;
+  padding:1.05rem 2rem;
+  font-size:1rem;
+  font-weight:600;
+  letter-spacing:-.005em;
+  transition:opacity .16s, transform .1s;
+}
+.next:hover{ opacity:.88; }
+.next:active{ transform:scale(.985); }
+.next:disabled{ background:var(--raise); color:var(--fg-4); cursor:not-allowed; }
+
+/* ═══ CONTROLS ═══ */
+.controls{ display:flex; gap:.5rem; margin-top:1.1rem; flex-wrap:wrap; }
+.ctrl{
+  flex:1 1 0; min-width:0;
+  border:1px solid var(--edge); border-radius:100px;
+  padding:.62rem .5rem;
+  color:var(--fg-2);
+  font-size:.8125rem; font-weight:500;
+  display:flex; align-items:center; justify-content:center; gap:.4rem;
+  transition:border-color .16s, color .16s;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.ctrl:hover{ border-color:var(--edge-2); color:var(--fg); }
+.ctrl.set{ color:var(--fg); border-color:var(--edge-2); }
+.ctrl .pip{ width:5px; height:5px; border-radius:50%; background:var(--fg); flex:none; }
+
+.tally{ margin-top:1.4rem; text-align:center; color:var(--fg-3); }
+
+/* ═══ SHEETS ═══ */
+.scrim{
+  position:fixed; inset:0; background:rgba(6,7,8,.72);
+  opacity:0; pointer-events:none; transition:opacity .28s var(--ease); z-index:50;
+}
+.scrim.on{ opacity:1; pointer-events:auto; }
+
+.sheet{
+  position:fixed; left:0; right:0; bottom:0; z-index:60;
+  background:var(--surface);
+  border-top:1px solid var(--edge-2);
+  border-radius:22px 22px 0 0;
+  max-height:86dvh;
+  display:flex; flex-direction:column;
+  transform:translateY(101%);
+  visibility:hidden; pointer-events:none;
+  transition:transform .34s var(--ease), visibility 0s .34s;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+.sheet.on{ transform:none; visibility:visible; pointer-events:auto; transition:transform .34s var(--ease), visibility 0s; }
+
+.sheet-head{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:1.35rem var(--pad) 1rem;
+  border-bottom:1px solid var(--edge);
+}
+.sheet-head h2{ font-family:var(--serif); font-weight:400; font-size:1.4rem; letter-spacing:-.01em; }
+.sheet-head .x{ color:var(--fg-3); padding:.4rem; }
+.sheet-head .x:hover{ color:var(--fg); }
+
+.sheet-body{ overflow-y:auto; padding:1.1rem var(--pad); -webkit-overflow-scrolling:touch; }
+
+.sheet-foot{
+  display:flex; align-items:center; justify-content:space-between; gap:1rem;
+  padding:.9rem var(--pad) 1.2rem;
+  border-top:1px solid var(--edge);
+}
+.sheet-foot .n{ color:var(--fg-3); }
+.done{ background:var(--fg); color:var(--void); border-radius:100px; padding:.62rem 1.5rem; font-weight:600; font-size:.9375rem; }
+
+/* kind grid */
+.kinds{ display:grid; grid-template-columns:repeat(2,1fr); gap:.4rem; }
+.kind-opt{
+  display:flex; align-items:center; gap:.6rem;
+  border:1px solid var(--edge); border-radius:11px;
+  padding:.7rem .8rem; color:var(--fg-3); text-align:left;
+  transition:border-color .16s, color .16s, background-color .16s;
+}
+.kind-opt .dot{ width:7px; height:7px; border-radius:50%; background:var(--tint); opacity:.28; flex:none; transition:opacity .16s; }
+.kind-opt .nm{ font-size:.9375rem; flex:1; }
+.kind-opt .ct{ font-size:.75rem; color:var(--fg-3); font-variant-numeric:tabular-nums; }
+.kind-opt[aria-pressed="true"]{ color:var(--fg); border-color:var(--edge-2); background:rgba(255,255,255,.035); }
+.kind-opt[aria-pressed="true"] .dot{ opacity:1; }
+
+.sheet-tools{ display:flex; gap:1.1rem; margin-bottom:.95rem; }
+.sheet-tools button{ color:var(--fg-3); text-decoration:underline; text-underline-offset:4px; }
+.sheet-tools button:hover{ color:var(--fg); }
+
+/* time sheet */
+.presets{ display:flex; flex-wrap:wrap; gap:.4rem; }
+.preset{
+  border:1px solid var(--edge); border-radius:100px;
+  padding:.6rem 1rem; color:var(--fg-3); font-size:.9375rem;
+  transition:border-color .16s, color .16s, background-color .16s;
+}
+.preset:hover{ border-color:var(--edge-2); color:var(--fg); }
+.preset[aria-pressed="true"]{ background:var(--fg); border-color:var(--fg); color:var(--void); font-weight:600; }
+
+.or{ display:flex; align-items:center; gap:.9rem; margin:1.4rem 0 1.1rem; color:var(--fg-4); }
+.or::before,.or::after{ content:''; flex:1; height:1px; background:var(--edge); }
+
+.custom{ display:flex; align-items:center; gap:.55rem; }
+.custom input{
+  width:6.5rem; background:var(--raise); border:1px solid var(--edge); border-radius:11px;
+  padding:.7rem .85rem; color:var(--fg); font-family:var(--sans); font-size:1.05rem;
+  font-variant-numeric:tabular-nums; -moz-appearance:textfield;
+}
+.custom input::-webkit-outer-spin-button,.custom input::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+.custom input:focus{ outline:none; border-color:var(--edge-2); }
+.custom .unit{ color:var(--fg-3); font-size:.9375rem; }
+.custom .apply{ margin-left:auto; border:1px solid var(--edge-2); border-radius:100px; padding:.62rem 1.2rem; color:var(--fg); font-size:.9375rem; }
+.custom .apply:hover{ background:rgba(255,255,255,.06); }
+
+/* saved sheet */
+.saved-list{ list-style:none; display:grid; gap:.1rem; }
+.saved-list li{ display:flex; gap:.85rem; align-items:flex-start; padding:.95rem 0; border-bottom:1px solid var(--edge); }
+.saved-list li:last-child{ border-bottom:0; }
+.saved-list .dot{ width:7px; height:7px; border-radius:50%; margin-top:.5rem; flex:none; }
+.saved-list .txt{ flex:1; min-width:0; }
+.saved-list .t{ font-size:.9375rem; line-height:1.4; }
+.saved-list .s{ color:var(--fg-4); margin-top:.15rem; }
+.saved-list .rm{ color:var(--fg-4); padding:.3rem .5rem; border-radius:7px; flex:none; }
+.saved-list .rm:hover{ color:var(--fg); background:rgba(255,255,255,.06); }
+.blank{ color:var(--fg-3); font-size:.9375rem; padding:1.2rem 0 1.6rem; max-width:38ch; }
+
+/* toast */
+.toast{
+  position:fixed; left:50%; bottom:1.6rem; transform:translate(-50%,180%);
+  background:var(--fg); color:var(--void);
+  padding:.62rem 1.15rem; border-radius:100px; font-weight:600;
+  transition:transform .3s var(--ease); z-index:70;
+}
+.toast.on{ transform:translate(-50%,0); }
+
+.hint{ margin-top:2.2rem; text-align:center; color:var(--fg-3); font-size:.75rem; }
+.hint kbd{ font-family:inherit; border:1px solid var(--edge); border-radius:4px; padding:1px 5px; }
+@media (hover:none){ .hint{ display:none; } }
+
+@media (min-width:640px){
+  .sheet{
+    top:50%; bottom:auto; left:50%; right:auto;
+    width:min(500px,92vw);
+    transform:translate(-50%,-46%) scale(.97);
+    border:1px solid var(--edge-2); border-radius:20px;
+    opacity:0; transition:transform .3s var(--ease), opacity .22s var(--ease), visibility 0s .3s;
+  }
+  .sheet.on{ transform:translate(-50%,-50%) scale(1); opacity:1; transition:transform .3s var(--ease), opacity .22s var(--ease), visibility 0s; }
+  .next{ align-self:center; min-width:280px; }
+  .controls{ justify-content:center; }
+  .ctrl{ flex:0 1 auto; padding:.62rem 1.15rem; }
+}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{ animation-duration:.01ms !important; transition-duration:.01ms !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="meter"><i id="meterFill"></i></div>
+
+<main class="shell">
+  <div class="top">
+    <span class="mark">Boredom <em>Buster</em></span>
+    <span class="serial micro" id="serial">000</span>
+  </div>
+
+  <article class="card" id="card">
+    <div class="card-meta">
+      <span class="dot"></span>
+      <span class="kind micro" id="kind">—</span>
+      <span class="hr"></span>
+      <span class="dur micro" id="dur">—</span>
+    </div>
+    <h1 class="task" id="task" aria-live="polite">Loading</h1>
+    <p class="how" id="how"></p>
+    <button class="reset" id="reset">Reset filters</button>
+    <div class="card-foot">
+      <div class="needs">
+        <span class="lbl micro">Need</span>
+        <span class="val" id="needs"></span>
+      </div>
+      <div class="tools">
+        <button class="tool" id="save" aria-pressed="false" aria-label="Save this" title="Save · S">
+          <svg viewBox="0 0 24 24"><path d="M19 21l-7-4.5L5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+        </button>
+        <button class="tool" id="copy" aria-label="Copy this" title="Copy">
+          <svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        </button>
+      </div>
+    </div>
+  </article>
+
+  <button class="next" id="next">Something else</button>
+
+  <div class="controls">
+    <button class="ctrl" id="kindBtn">All kinds</button>
+    <button class="ctrl" id="timeBtn">Any length</button>
+    <button class="ctrl" id="savedBtn">Saved</button>
+  </div>
+
+  <p class="tally micro" id="tally">&nbsp;</p>
+
+  <p class="hint"><kbd>Space</kbd> next &nbsp;·&nbsp; <kbd>S</kbd> save</p>
+</main>
+
+<div class="scrim" id="scrim"></div>
+
+<!-- KIND -->
+<section class="sheet" id="sheetKind" role="dialog" aria-modal="true" aria-label="Choose kinds">
+  <div class="sheet-head">
+    <h2>What kind of thing</h2>
+    <button class="x micro" data-close>Close</button>
+  </div>
+  <div class="sheet-body">
+    <div class="sheet-tools micro">
+      <button id="kindAll">Select all</button>
+      <button id="kindNone">Clear</button>
+    </div>
+    <div class="kinds" id="kinds"></div>
+  </div>
+  <div class="sheet-foot">
+    <span class="n micro" id="kindTally"></span>
+    <button class="done" data-close>Done</button>
+  </div>
+</section>
+
+<!-- TIME -->
+<section class="sheet" id="sheetTime" role="dialog" aria-modal="true" aria-label="Choose a length">
+  <div class="sheet-head">
+    <h2>How long have you got</h2>
+    <button class="x micro" data-close>Close</button>
+  </div>
+  <div class="sheet-body">
+    <div class="presets" id="presets"></div>
+    <div class="or micro">or</div>
+    <div class="custom">
+      <input type="number" id="mins" min="1" max="600" step="5" inputmode="numeric" placeholder="45" aria-label="Minutes available" />
+      <span class="unit">minutes</span>
+      <button class="apply" id="applyMins">Apply</button>
+    </div>
+  </div>
+  <div class="sheet-foot">
+    <span class="n micro" id="timeTally"></span>
+    <button class="done" data-close>Done</button>
+  </div>
+</section>
+
+<!-- SAVED -->
+<section class="sheet" id="sheetSaved" role="dialog" aria-modal="true" aria-label="Saved things">
+  <div class="sheet-head">
+    <h2>Saved</h2>
+    <button class="x micro" data-close>Close</button>
+  </div>
+  <div class="sheet-body"><ul class="saved-list" id="savedList"></ul></div>
+  <div class="sheet-foot">
+    <span class="n micro" id="savedTally"></span>
+    <button class="done" data-close>Done</button>
+  </div>
+</section>
+
+<div class="toast micro" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ═══ DATA ═══════════════════════════════════════════════ */
+const KINDS = {
+  cook:   ['Cook',    5],
+  make:   ['Make',   38],
+  write:  ['Write',  58],
+  move:   ['Move',   95],
+  out:    ['Outside',140],
+  tidy:   ['Tidy',   170],
+  chill:  ['Chill',  200],
+  learn:  ['Learn',  225],
+  play:   ['Play',   260],
+  music:  ['Music',  290],
+  silly:  ['Silly',  320],
+  people: ['People', 345]
+};
+const tint = k => `hsl(${KINDS[k][1]} 42% 72%)`;
+
+/* [ task, kind, minutes, how, needs ] */
+const A = [
+["Draw the view from your nearest window","make",15,"Pick one window and commit to it. Don't erase anything — every wrong line stays in.","Paper, pen"],
+["Fold an origami crane","make",20,"Search 'origami crane tutorial' and use a square of any paper. Expect the first one to be bad.","Square paper"],
+["Build the tallest freestanding tower from things on your desk","make",10,"No tape, no glue. It has to stand on its own for ten seconds to count.","Desk clutter"],
+["Draw your own hand without looking at the paper","make",5,"Eyes on your hand the whole time. Move the pen slowly. The result will be a disaster — that's the exercise.","Paper, pen"],
+["Design a logo for a business that shouldn't exist","make",20,"Invent the business first — a funeral home for houseplants — then draw three options for it.","Paper, pen"],
+["Make a collage out of your recycling","make",30,"Tear up packaging, junk mail and receipts. Glue it all onto one sheet. Don't plan it first.","Paper, glue, recycling"],
+["Photograph one object ten different ways","make",20,"Same object, ten shots. Change the angle, distance and light each time. Pick a winner at the end.","Phone"],
+["Draw one continuous line that fills a page","make",10,"The pen touches the paper once and doesn't lift until the page is full. Let it cross itself.","Paper, pen"],
+["Build something from your recycling bin that stands up","make",30,"It has to hold its own weight. Tape is allowed. Give it a name when it's finished.","Recycling, tape"],
+["Make a one-page zine","make",45,"One sheet folded into eight pages — search 'one page zine fold'. Any subject, even a review of your fridge.","Paper, pen"],
+["Redraw a famous album cover from memory","make",20,"Pick one you're sure you know. Draw it, then look it up. The gap is the fun part.","Paper, pen"],
+["Cut a paper snowflake with a pattern you invent","make",10,"Fold a square into sixths and cut shapes into the folded edges. No templates.","Paper, scissors"],
+["Sketch the floor plan of a house you'd want to live in","make",30,"Rough scale. Every room, the doors, and where the light comes in.","Paper, pen"],
+["Make a bracelet or keychain from string","make",30,"Three strands, basic braid, knot both ends. Move up to a fishtail once the braid gets boring.","String or cord"],
+["Draw the same face three times: rested, exhausted, suspicious","make",15,"Keep the features identical. Only the eyebrows and mouth change. Notice how little it takes.","Paper, pen"],
+["Build a paper fortune teller and fill it with real advice","make",15,"Search the fold if you've forgotten it. Write eight pieces of advice you'd genuinely give someone.","Paper, pen"],
+["Design your dream desk setup on paper","make",20,"Draw it from overhead with every object placed deliberately. Ignore the budget completely.","Paper, pen"],
+["Turn a photo on your phone into a pencil sketch","make",30,"Choose a photo with strong shadows. Block in the dark areas first and leave detail until last.","Photo, paper, pencil"],
+["Make a bookmark and decorate it properly","make",15,"Cut card to fit a book you own. Decorate both sides, punch a hole, add a bit of string.","Card, pen"],
+["Draw a map of your neighbourhood from memory","make",20,"No looking. Every shop and corner you can recall, then compare it against the real map.","Paper, pen"],
+["Design a board game","make",45,"A board, some pieces, three rules. It doesn't need to be balanced. Play one round to find where it breaks.","Paper, pen"],
+["Make a paper aeroplane and test three fold variations","make",15,"Build three designs, throw each five times, write down the distances, declare a winner.","Paper"],
+["Draw the same object from three angles","make",20,"One object, and don't move it — move yourself. Front, side, from above.","Paper, pen"],
+["Carve a stamp out of a potato","make",30,"Cut a potato in half, carve a simple shape into the flat side, press it into paint or ink.","Potato, knife, paint"],
+["Build a working catapult","make",30,"Search 'lolly stick catapult'. Substitute pencils and rubber bands if that's what you have.","Sticks, rubber bands"],
+["Draw your own face without a mirror","make",10,"From memory and touch only. Then look. Most people get the proportions badly wrong.","Paper, pen"],
+["Make a mobile that hangs level","make",45,"String, a stick, and small objects. It has to balance. Keep adjusting until it does.","String, stick, small objects"],
+["Design a poster for a film that doesn't exist","make",30,"Invent the title and the tagline first, then design around them.","Paper, pen"],
+["Make a paper chain long enough to cross the room","make",30,"Cut strips, loop, glue. Measure the room first so you know when to stop.","Paper, glue"],
+["Carve something out of a bar of soap","make",45,"Use a butter knife. Start with a simple shape — a fish, an egg. Rinse the mistakes off.","Soap, blunt knife"],
+
+["Write a six-word story about the last thing you ate","write",5,"Exactly six words. Cut until it fits. The constraint does all the work.","Anything to write on"],
+["Write the opening paragraph of a murder mystery set in your kitchen","write",15,"Name the victim, the weapon, and one detail only the killer would have noticed.","Anything to write on"],
+["Write a letter to yourself to open in five years","write",20,"Include what you're worried about now and one prediction. Seal it and put the date on the front.","Paper, envelope"],
+["Write a five-star review of your own bedroom","write",10,"Full hotel-review voice. Mention the amenities, the staff, and the noise from the street.","Anything to write on"],
+["Write a haiku about the most boring object in the room","write",5,"Five syllables, then seven, then five. Pick the dullest thing you can see and take it seriously.","Anything to write on"],
+["Write out a recipe from memory, then check it","write",10,"Something you cook often. Write every step, then find the real recipe and see what you invented.","Anything to write on"],
+["Write a limerick about someone you live with","write",10,"Five lines, rhyming AABBA. Make it affectionate enough that you can show them.","Anything to write on"],
+["Write an advert for a product that would fix a problem you have","write",15,"Name the problem first. Then the product, the price, and the tagline.","Anything to write on"],
+["Write four lines of a song about your week","write",15,"Two rhyming couplets. It doesn't need a tune. Read it aloud to check the rhythm.","Anything to write on"],
+["Write down three things that went right today","write",5,"Specific ones. A good day doesn't count. The bus arriving immediately does.","Anything to write on"],
+["Write a dramatic monologue from the point of view of your fridge","write",15,"First person. It has strong opinions about what you've been putting in it.","Anything to write on"],
+["Fill one page of a notebook with no rules at all","write",15,"No topic, no structure. If you stall, describe the room until something else turns up.","Notebook"],
+["Write a restaurant-style review of a friend","write",10,"Rate the atmosphere, the service and the value. Then send it to them.","Anything to write on"],
+["Write the worst possible opening line for a novel","write",10,"Aim for genuinely terrible. Then write sentence two, which has to make sentence one make sense.","Anything to write on"],
+["Rewrite a nursery rhyme as a legal contract","write",15,"Pick a short one. Define the parties. Add a liability clause about the wall.","Anything to write on"],
+["Write down every job you've ever wanted","write",15,"Start at age five and keep going. Look at the finished list and find the pattern.","Anything to write on"],
+["Write a scene that is only dialogue","write",20,"Two people, no names, no description. The reader should work out who and where by line six.","Anything to write on"],
+["Write a postcard and actually post it","write",20,"Any card will do. The size is the constraint — say one real thing in the space you have.","Card, stamp"],
+["Describe a colour to someone who has never seen it","write",15,"You can't name other colours. Use temperature, sound, texture and taste instead.","Anything to write on"],
+["Write your own obituary as you'd want it to read","write",20,"Assume a long life. Write what it says you did, then look at the gap between that and now.","Anything to write on"],
+["Write a letter you'll never send","write",20,"To anyone. Say the entire thing. Then decide whether to keep it or destroy it.","Anything to write on"],
+["Write a story in exactly 100 words","write",20,"Count them. It needs a beginning, a middle and an end. The word limit does most of the editing.","Anything to write on"],
+["Write instructions for something you do without thinking","write",15,"Tying a lace, making tea, unlocking your phone. Assume the reader knows nothing at all.","Anything to write on"],
+["Write out the plot of a film you've seen, from memory","write",15,"Beginning to end. Then check it and notice which parts you invented.","Anything to write on"],
+["Write a list of every place you've ever slept","write",20,"Houses, hotels, floors, trains, cars. Go chronologically as far back as you can get.","Anything to write on"],
+["Write the strongest honest case for something you don't believe","write",20,"Pick something harmless. Notice which parts turn out to be easier than you expected.","Anything to write on"],
+["Write down the story of a scar","write",15,"Any scar. Everything you remember — the day, the weather, who was there, what happened after.","Anything to write on"],
+["Write a diary entry as your pet, or any animal nearby","write",10,"Full first person. What did they make of today?","Anything to write on"],
+["Write five questions you'd ask a stranger","write",10,"Nothing generic. Questions you'd actually want the answer to. Keep them for later.","Anything to write on"],
+["Write the last page of a book that doesn't exist","write",15,"Only the ending. The reader should feel like they've missed something enormous.","Anything to write on"],
+
+["Stretch every major muscle group, head to toe","move",10,"Neck, shoulders, back, hips, hamstrings, calves. Thirty seconds each, both sides.","Floor space"],
+["Hold a plank for as long as you can","move",5,"Straight line from head to heels. Write the time down and try to beat it tomorrow.","Floor space"],
+["Do 20 squats, 20 press-ups and 20 sit-ups","move",15,"Three rounds if you can manage it, a minute of rest between. Press-ups on your knees is fine.","Floor space"],
+["Dance to your loudest song until it ends","move",5,"The whole song, no stopping. Pick something over 130 beats per minute.","Music"],
+["Work on touching your toes for five minutes","move",5,"Bend, hold thirty seconds, breathe out, go slightly further. Never bounce.","Floor space"],
+["Walk up and down your stairs ten times","move",10,"Steady pace throughout. Count out loud if you keep losing track.","Stairs"],
+["Balance on one foot with your eyes closed","move",5,"Time each side. Closing your eyes removes your main balance input — it gets much harder.","Nothing"],
+["Hold a wall sit until your legs give out","move",5,"Back flat to the wall, thighs parallel to the floor. Time it.","A wall"],
+["Follow a beginner yoga video the whole way through","move",20,"Search '20 minute beginner yoga'. Do all of it, including the bit at the end where you lie down.","Floor space, video"],
+["Shadowbox for three rounds of one minute","move",5,"Hands up, keep moving, thirty seconds rest between rounds. Breathe out on every punch.","Space"],
+["Juggle three rolled-up socks","move",15,"Start with one sock, then two. Don't add the third until two feels automatic.","Three socks"],
+["Try a handstand against a wall","move",10,"Hands a foot from the wall, walk your feet up it. Come down before your arms go.","A wall"],
+["Sprint one lap of your block, then beat your own time","move",15,"Time the first lap. Rest three minutes. Go again and try to be faster.","Outside, timer"],
+["Skip for a hundred reps, with a rope or without","move",5,"Small jumps, wrists doing the work. Break it into sets of 25 if you need to.","Space"],
+["Hold a deep squat for two minutes","move",5,"Feet flat, heels down, as low as you can get. Hold a doorframe if you tip backwards.","Space"],
+["Learn a cartwheel, or fix the one you already have","move",20,"Grass or a mat. Hands down one at a time, legs over, land one at a time.","Soft ground"],
+["Carry something heavy up and down a hallway ten times","move",10,"Water bottles, books, a full bag. Shoulders back, and don't lean to one side.","Something heavy"],
+["Do a five-minute HIIT video with no equipment","move",5,"Search '5 minute no equipment HIIT'. Go hard — it's only five minutes.","Video, space"],
+["Count how many star jumps you can do in sixty seconds","move",5,"One minute flat out. Write the number down and try again in a week.","Timer"],
+["Stretch your hips for ten minutes","move",10,"Pigeon, figure four, low lunge. Two minutes a side each. Your desk chair owes you this.","Floor space"],
+["Do twenty wall angels","move",5,"Back and arms flat against the wall, slide your arms up and down keeping everything touching.","A wall"],
+["Learn the first minute of a dance routine","move",30,"Pick one with a clear tutorial. Half speed first, full speed once you know the shape of it.","Video, space"],
+["Walk laps of the room during your next phone call","move",20,"Just don't sit down. You'll be surprised how far you get.","A phone call"],
+["Do press-ups every time an ad plays","move",30,"As many as you can before the ad ends. Watch something with a lot of ads.","Floor space"],
+["Do a full mobility routine from a video","move",20,"Search 'daily mobility routine'. Take every joint through its full range.","Video, space"],
+["Climb the stairs two at a time until you can't","move",10,"Push through the front foot. Walk back down normally to recover.","Stairs"],
+["Do 100 reps of one exercise, in as many sets as it takes","move",20,"Pick one: squats, press-ups, lunges. Get to 100 however you need to.","Floor space"],
+["Hang from a bar for as long as you can","move",5,"A doorframe bar, a tree branch, a playground frame. Shoulders active, not slack. Time it.","A bar or branch"],
+["Practise standing up from the floor without using your hands","move",10,"Cross-legged to standing. It's a genuine longevity marker — work at it.","Floor space"],
+["Take a ten-minute walk focused only on your breathing","move",10,"In for four steps, out for six. Nothing else to think about.","Space to walk"],
+["Learn to count to ten in a language you don't speak","learn",10,"Pick the language, find an audio clip, and repeat it until you can do it without looking.","Phone"],
+["Read a random Wikipedia article all the way through","learn",15,"Use the Random Article link. Whatever comes up, read the whole thing including the footnotes.","Internet"],
+["Learn the NATO phonetic alphabet","learn",20,"Alpha, Bravo, Charlie. Learn five at a time, then spell your own name out loud.","Internet"],
+["Memorise a short poem well enough to say it aloud","learn",30,"Pick something under twenty lines. Learn two lines at a time, always reciting from the start.","A poem"],
+["Learn the sign language alphabet","learn",30,"Find a chart for your country's sign language — they genuinely differ. Practise spelling your name.","Internet"],
+["Find one constellation tonight and learn its story","learn",20,"Use a star map app to find it, then read the myth behind the name.","Clear sky, phone"],
+["Find out how the object nearest to you is manufactured","learn",20,"Pick it up. Search 'how is X made'. Watch a factory video.","Internet"],
+["Look up the origin of five words you use every day","learn",15,"Use an etymology dictionary. Choose words you would never normally think about.","Internet"],
+["Learn a card trick well enough to fool someone","learn",30,"Search 'self-working card trick'. Practise the patter as much as the mechanics.","Cards, video"],
+["Read the Wikipedia page for the year you were born","learn",20,"Note down three things you had no idea happened.","Internet"],
+["Learn three knots and be able to name them","learn",20,"Bowline, clove hitch, figure eight. Use a shoelace. Tie each one ten times.","Cord, video"],
+["Find out what a random country's flag actually means","learn",10,"Every element on it is deliberate. Find out what each colour and shape stands for.","Internet"],
+["Learn one keyboard shortcut you'll actually use","learn",5,"Pick something you do daily with a mouse. Learn the shortcut, then force yourself to use it.","Computer"],
+["Watch a ten-minute explainer on a science topic you gave up on","learn",15,"Choose the thing that beat you at school. Explanations have improved enormously since.","Internet"],
+["Learn the rules of a sport you've never watched","learn",20,"Read the basics, then watch ten minutes of a match and see whether you can follow it.","Internet"],
+["Learn to sharpen a knife properly, then sharpen one","learn",20,"Watch a video about the angle and the stroke first. A blunt knife is more dangerous than a sharp one.","Knife, whetstone, video"],
+["Read the first chapter of the book you've been avoiding","learn",30,"Just chapter one. You're allowed to stop after it.","The book"],
+["Find out what your name means and where it came from","learn",10,"First and last. Family names usually come from a job, a place, or a father.","Internet"],
+["Find out how your city got its name","learn",15,"Most place names are literal descriptions in a language nobody there speaks any more.","Internet"],
+["Study a world map for ten minutes","learn",10,"Then close it and name every ocean, plus as many countries as you can on one continent.","A map"],
+["Learn to identify three birds by their call","learn",20,"Use a bird ID app. Learn the three most common ones where you live.","Phone"],
+["Read about something that happened on today's date","learn",15,"Search the date plus 'in history'. Pick the strangest entry and read further into it.","Internet"],
+["Learn how bread rises, then go and make some","learn",120,"Read about yeast and gluten first, then follow a basic no-knead recipe. The waiting is the recipe.","Flour, yeast, water, salt"],
+["Settle the difference between two things you always mix up","learn",10,"Affect and effect. Weather and climate. Whatever yours is — look it up properly, once.","Internet"],
+["Finish the first lesson of a free online course","learn",45,"Pick a real one and complete lesson one before you close the tab.","Internet"],
+["Watch a video on how a car engine works","learn",20,"Search 'four stroke engine animation'. It's four steps and it will finally make sense.","Internet"],
+["Learn to fold a fitted sheet","learn",15,"It is genuinely possible. Corner into corner, four times. Watch it twice before you try.","A fitted sheet, video"],
+["Learn one chess opening properly, then play a game with it","learn",45,"One opening well beats five badly. Play it online against a bot set low enough to beat.","Internet"],
+["Learn one useful phrase in the language of a place you want to go","learn",10,"Not hello. Something you'd actually need: where is, how much, I'd like.","Internet"],
+["Look up one word you've been mispronouncing your whole life","learn",5,"Everyone has several. Check five words you learned from reading rather than hearing.","Internet"],
+
+["Solve a Sudoku","play",20,"Start at medium. If you stall, look for the number that already has the most placements.","Puzzle, pen"],
+["Do a crossword","play",30,"Fill in the ones you know first, then use the crossing letters. Anagram indicators are the giveaway.","Puzzle, pen"],
+["Play a game of chess against a computer","play",30,"Set the difficulty low enough that you can win. Losing every game teaches you nothing.","Internet"],
+["Solve a Rubik's Cube, or just one face","play",30,"One face is achievable in an afternoon without instructions. The full cube needs the algorithms.","A cube"],
+["Play twenty questions with whoever's nearest","play",15,"Yes or no answers only. Start broad: alive, man-made, bigger than a car.","Another person"],
+["Set up a game of patience with real cards","play",20,"Klondike, one card at a time. It's a completely different game with physical cards.","Cards"],
+["Start a jigsaw puzzle","play",60,"Edges first, then sort by colour. Leave it out and come back to it over a few days.","A jigsaw"],
+["Find every word hidden inside one long word","play",15,"Pick a long word, set a ten minute timer, and write down everything you can make from its letters.","Anything to write on"],
+["Learn and play a dice game","play",20,"Search the rules for Farkle or Yahtzee. Two dice is enough for most of them.","Dice"],
+["Beat your own high score at something","play",20,"Any game you already have. Write the current score down first so it's a real target.","Phone or console"],
+["Play noughts and crosses until you understand why you can't lose","play",15,"Play both sides. Work out exactly why the centre and the corners matter.","Paper, pen"],
+["Invent a card game and play it","play",30,"Three rules maximum. Play a round, fix whatever's broken, play again.","Cards"],
+["Do a logic grid puzzle","play",20,"Search 'logic grid puzzle'. Actually use the grid — holding it in your head won't work.","A puzzle"],
+["Start a game of chess by message with a friend","play",15,"One move a day. Use algebraic notation: e4, Nf3, and so on.","A friend"],
+["Watch a speedrun of a game you've played, then try to copy one trick","play",45,"You won't get close. But it will completely change how you see the game.","Internet"],
+["Set up dominoes and knock them down","play",20,"Aim for fifty. Build in sections with gaps so one mistake doesn't cost you everything.","Dominoes"],
+["Play darts left hand against right hand","play",20,"Best of three legs. Your weak hand is worse than you think.","Darts"],
+["Do a brain teaser you'd normally skip","play",15,"Search 'brain teaser'. Give it a real ten minutes before you look at the answer.","Internet"],
+["Play hangman against yourself with very long words","play",10,"Both sides, alone. Take the words from a book you can see from where you're sitting.","Paper, pen"],
+["Learn a two-player card game","play",30,"Gin rummy, cribbage or Spit. The rules take about ten minutes to pick up.","Cards, another person"],
+["Play the alphabet game with one category","play",10,"Pick a category — animals, cities, foods. One for every letter, no repeats, no help.","Nothing"],
+["Build a marble run out of household objects","play",30,"Books, tubes, rulers, tape. It has to get the marble from A to B without you touching it.","Marble, household objects"],
+["Make a wordsearch and give it to someone","play",20,"A 15 by 15 grid, twenty hidden words, random letters in the gaps.","Paper, pen"],
+["Play I Spy with something deliberately difficult","play",10,"Something in plain sight that nobody ever looks at. The doorframe. The plug socket.","Another person"],
+["Try to memorise a shuffled deck of cards","play",30,"Start with ten cards. Link them into a story. It's a trained skill, not a talent.","Cards"],
+["Play a board game you haven't opened in a year","play",60,"Whatever's at the back of the cupboard. Reread the rules — you've probably been playing it wrong.","A board game"],
+["Do a sliding tile puzzle","play",20,"Solve the top row first and lock it, then the next. Never break a finished row.","Puzzle or app"],
+["Race someone at something ridiculous","play",15,"Fastest to fold five shirts. Fastest to name twenty countries. Agree the rules first.","Another person"],
+["Play paper football across a table","play",20,"Fold a paper triangle. Flick it from the table edge through the goalposts. First to ten.","Paper, a table"],
+["Try a puzzle game from a genre you never touch","play",30,"Pick something outside your usual habits and give it three full attempts.","Phone or computer"],
+
+["Make something using only what's already in the cupboard","cook",45,"No shopping. Pick the three most interesting things you own and build the meal around them.","Whatever you have"],
+["Bake something from scratch","cook",90,"Cake, biscuits or bread. Read the entire recipe before you start and weigh everything.","Flour, sugar, eggs, butter"],
+["Make a proper cup of tea or coffee and sit down with it","cook",15,"Water just off the boil, timed properly. Then sit somewhere without a screen and drink it.","Tea or coffee"],
+["Invent a drink and write the menu description for it","cook",15,"Make it first, then write it up as though it costs fourteen pounds. Name it last.","Whatever's in the fridge"],
+["Cook a dish from a cuisine you've never cooked","cook",60,"Read three versions of the recipe, then follow the one with the most comments underneath it.","Recipe, ingredients"],
+["Make soup out of whatever vegetables are going soft","cook",45,"Onion first, then the hard vegetables, then stock, then simmer. Blend it or don't.","Vegetables, stock"],
+["Make a proper omelette","cook",15,"Three eggs, low heat, constant movement, and take it off the heat before you think it's ready.","Eggs, butter"],
+["Make bread with no kneading","cook",120,"Flour, water, salt, a pinch of yeast, twelve hours on the counter. Almost all of it is waiting.","Flour, yeast, salt"],
+["Learn to chop an onion properly","cook",15,"Root end intact, horizontal cuts, then vertical, then across. Watch a chef do it first.","Onions, knife, video"],
+["Make pancakes from scratch","cook",30,"Flour, egg, milk, pinch of salt. Rest the batter twenty minutes if you can bear to wait.","Flour, egg, milk"],
+["Taste three similar things side by side and write down the differences","cook",20,"Three teas, three chocolates, three olive oils. Writing it down forces you to actually notice.","Three similar things"],
+["Make a salad dressing from scratch","cook",10,"Three parts oil to one part acid, salt, and something sharp. Shake it in a jar.","Oil, vinegar, mustard"],
+["Cook rice properly without a rice cooker","cook",25,"Rinse until the water runs clear, use the absorption method, and don't lift the lid.","Rice"],
+["Pickle something","cook",30,"Vinegar, water, sugar, salt — boil it and pour over sliced vegetables. Edible within a day.","Vegetables, vinegar"],
+["Reverse-engineer a dish you love from a restaurant","cook",60,"Write down every ingredient you can taste, then find a recipe and see what you missed.","Ingredients"],
+["Make stock from scraps or bones","cook",120,"Everything you'd normally throw away, covered in water, simmered two hours. Freeze it in portions.","Scraps, water"],
+["Cook the same egg three ways","cook",20,"Scrambled, fried, poached. Find out which one you're actually bad at.","Eggs"],
+["Make a dish with exactly five ingredients","cook",45,"Salt and oil count towards the five. The constraint is the whole point.","Five things"],
+["Learn to make one cocktail properly","cook",20,"Pick one classic and get the ratio exactly right. Make it twice. Alcohol-free versions work too.","Ingredients"],
+["Prep your meals for the next three days","cook",60,"One base, three variations. Cook once, eat three times.","Ingredients, containers"],
+["Make dumplings, or anything else with a filling","cook",90,"The first ten will be ugly. The last ten won't be.","Wrappers, filling"],
+["Make a sauce from scratch instead of using a jar","cook",40,"Tomato, cheese or gravy. Twenty minutes, and the difference is not subtle.","Ingredients"],
+["Buy and eat a fruit or vegetable you've never tried","cook",20,"One thing you can't identify. Look up how to prepare it, then eat it.","The mystery item"],
+["Make ice cream without a machine","cook",240,"Whipped cream folded into condensed milk plus one flavour. Four hours in the freezer.","Cream, condensed milk"],
+["Toast and grind your own spices","cook",15,"Dry pan, low heat, until fragrant. Grind them while still warm. The difference is enormous.","Whole spices"],
+["Make a breakfast you'd happily pay for","cook",30,"Several components, plated properly, eaten at a table.","Ingredients"],
+["Bake rolls and eat one straight out of the oven","cook",120,"A basic enriched dough. The one you eat immediately is the entire reason to do this.","Flour, yeast, butter"],
+["Ring someone for a family recipe and cook it","cook",60,"Write down exactly what they say, including the bits that make no sense. Then cook it.","Phone, ingredients"],
+["Make flatbread in a dry pan","cook",30,"Flour, water, salt, a little oil. No oven needed. Ready in half an hour.","Flour, water, salt"],
+["Cook something entirely by taste, with no recipe","cook",45,"Season, taste, adjust, repeat. Write down what you did in case it works.","Ingredients"],
+["Message someone you haven't spoken to in over a year","people",5,"No apology for the gap. Just tell them what made you think of them.","Phone"],
+["Call a family member with no agenda","people",20,"Don't have a reason. If they ask why you're calling, say you felt like it.","Phone"],
+["Write a thank-you note to someone who won't be expecting one","people",15,"Be specific about what they did and what difference it actually made.","Card or paper"],
+["Give three people a specific compliment","people",10,"Not you're great. Something they did that you noticed and they might not know you noticed.","People"],
+["Ask an older relative about something from before you were born","people",30,"Ask about a specific year or a specific place. Record it if they'll let you.","Phone"],
+["Ask someone to teach you the thing they're best at","people",30,"People almost always say yes. Give them an hour and pay proper attention.","Another person"],
+["Cook a meal for someone else from start to finish","people",60,"Including the washing up. Don't let them help with any of it.","Ingredients"],
+["Invite someone on a walk with no destination","people",45,"Conversations go differently when you're side by side and moving.","Another person"],
+["Send a voice note instead of a text","people",5,"Tone survives a voice note. Say the thing you'd otherwise flatten into two lines.","Phone"],
+["Ask someone what they were like at fifteen","people",20,"Then ask what they'd tell that person now.","Another person"],
+["Start a group chat with a deliberately stupid theme","people",5,"One rule, strictly enforced. Only photos of doors. Only opinions about bread.","Phone"],
+["Plan a themed night and put a date on it","people",20,"Theme, food, guest list, date. A plan without a date isn't a plan.","Phone"],
+["Recommend a book to someone and buy it for them","people",15,"Pick for them, not for you. Write inside the front cover why you chose it.","Money"],
+["Ask three friends the same odd question and compare the answers","people",10,"Something with no right answer. What's the best sandwich works better than you'd expect.","Phone"],
+["Make a shared playlist and let everyone add three songs","people",10,"Three each, no vetoes, no explanations required.","Music app"],
+["Teach someone a skill you have in under ten minutes","people",15,"Pick something small and complete. Show them, then let them do it themselves.","Another person"],
+["Set up a video call with people in three different places","people",45,"Send one message with three possible times and let them choose.","Phone"],
+["Do something helpful for a neighbour without being asked","people",30,"Bins, parcels, shovelling, a spare bag of something. Don't make it a big thing.","Nothing"],
+["Write down five things you like about someone and tell them","people",15,"Out loud or in writing. Don't defuse it with a joke at the end.","Another person"],
+["Cook the same recipe as a friend at the same time, on a call","people",60,"Same recipe, two kitchens. Compare results at the end.","Ingredients, phone"],
+["Reply to the message you've been avoiding","people",10,"The reply is almost always shorter and easier than the avoidance has been.","Phone"],
+["Ask someone what they'd do with a completely free Saturday","people",10,"Then offer to do it with them.","Another person"],
+["Give away five things you own that are genuinely good","people",30,"Not rubbish. Things that work, that you don't use. Decide who gets each one first.","Your stuff"],
+["Leave a genuine review for a small business you like","people",15,"Be specific. It matters far more to them than it costs you.","Internet"],
+["Play a two-player game with whoever's around","people",30,"Cards, a board game, or something you invent. Phones face down on the table.","Another person"],
+["Check in on someone you know is having a hard time","people",10,"Don't ask how are you. Ask something specific, or just say you were thinking of them.","Phone"],
+["Introduce two people who should know each other","people",15,"Say why, to both of them. Then get out of the way.","Phone"],
+["Ask a friend for a film recommendation and watch it tonight","people",5,"Whatever they say. No negotiating.","Phone"],
+["Write to someone who taught you something years ago","people",20,"A teacher, a coach, an old boss. Tell them exactly what stuck.","Email or paper"],
+["Ask someone about the best day of their life","people",20,"Then ask what made it the best. The second answer is the interesting one.","Another person"],
+
+["Lie on the floor and do nothing for ten minutes","chill",10,"No phone, no music. The floor specifically — it's different from a bed.","Floor"],
+["Listen to an entire album without touching your phone","chill",45,"Start to finish, in order, no skipping. Phone in a different room.","Music"],
+["Take a shower with the lights off","chill",15,"Or as dark as you can get it. Everything slows right down.","A shower"],
+["Watch the sunset from the best window you have","chill",20,"Look up the time first so you don't miss it, and stay until it's finished.","A window"],
+["Do a five-minute breathing exercise","chill",5,"In for four, hold for four, out for six. Count on your fingers when your mind wanders.","Nothing"],
+["Reread a book you loved as a child","chill",60,"It will be much shorter than you remember and considerably stranger.","The book"],
+["Put a podcast on and lie down with your eyes closed","chill",30,"Not while doing something else. Just the podcast.","A podcast"],
+["Take a real nap with an alarm set","chill",30,"Twenty minutes or ninety. Anything in between wakes you up worse than not sleeping.","An alarm"],
+["Give yourself a proper hand or foot massage","chill",10,"Thumbs, firm pressure, working outwards from the centre. Five minutes each side.","Nothing"],
+["Rewatch a film you already love","chill",120,"The one you know the lines to. No second screen.","The film"],
+["Light a candle and watch it","chill",10,"That's the whole task. Watch the flame.","A candle"],
+["Do a full skincare routine, slowly","chill",20,"Whatever you already own. The pace is the point, not the products.","Whatever you have"],
+["Look through old photos and pick five favourites","chill",20,"Go back at least three years. Put the five somewhere you'll actually see them.","Photos"],
+["Read poetry out loud to nobody","chill",15,"Out loud specifically. Most poems only work at the speed of a voice.","A poem"],
+["Follow a body scan meditation","chill",15,"Search 'body scan meditation'. Toes upward, notice each part, then move on.","Audio"],
+["Sit outside and just listen for five minutes","chill",5,"Count the distinct sounds you can identify. Stop when you reach ten.","Outside"],
+["Turn every screen off for thirty minutes","chill",30,"All of them. Notice how many times you reach for one anyway.","Nothing"],
+["Put your phone in another room and see how long you last","chill",30,"Another room, not another pocket. Note the time when you cave.","Nothing"],
+["Run a bath and stay in it until the water cools","chill",30,"No phone. Take a book, or take nothing at all.","A bath"],
+["Make your bed properly, then get into it","chill",10,"Full hotel treatment first. It's a completely different bed afterwards.","A bed"],
+["Sit in a chair you never use and think","chill",10,"A different chair, a different view, different thoughts. It genuinely works.","A chair"],
+["Watch a long, slow video of somewhere far away","chill",20,"Search 'walking tour 4k' plus a city. No commentary, no music.","Internet"],
+["Stretch slowly to music with no routine at all","chill",15,"No video, no plan. Move whatever's tight until it isn't tight.","Music, floor"],
+["Lie down and listen to a whole piece of classical music","chill",30,"One symphony or one concerto. Read what it's about first if that helps you stay with it.","Music"],
+["Sit with a hot drink and watch the weather","chill",20,"Whatever it happens to be doing. Rain is best.","Hot drink, window"],
+["Write down what's on your mind, then close the notebook","chill",15,"All of it. Then shut it and leave it. You don't have to solve any of it now.","A notebook"],
+["Do nothing for fifteen minutes and time it","chill",15,"Sit. No phone, no music, no book. It will feel much longer than fifteen minutes.","A timer"],
+["Take a long slow walk with no destination and no headphones","chill",30,"Turn whichever way looks more interesting. Come back when you're ready.","Outside"],
+["Make an album of only good days","chill",20,"One album on your phone. Only the photos that make you feel something.","Phone"],
+["Sit in the dark for ten minutes before bed","chill",10,"No screens. Let your eyes adjust. Sleep is measurably better afterwards.","Nothing"],
+
+["Clear one shelf completely, then put back only what earns it","tidy",30,"Everything off first. Anything you hesitate over goes in a box, not back on the shelf.","A box"],
+["Delete a hundred photos from your phone","tidy",15,"Start with the oldest. Screenshots and duplicates first — that's usually most of them.","Phone"],
+["Unsubscribe from every mailing list you never read","tidy",20,"Search your inbox for the word unsubscribe and work through the results.","Email"],
+["Write one goal for this week and break it into three steps","tidy",10,"The steps have to be small enough that the first one takes under fifteen minutes.","Anything to write on"],
+["Clean your keyboard and screen properly","tidy",15,"Turn it off first. Compressed air or a soft brush, then a barely damp cloth.","A cloth"],
+["Empty one drawer and reorganise it","tidy",20,"Everything out onto a flat surface. Bin, keep, relocate. Then put the keeps back.","A drawer"],
+["Cancel a subscription you forgot you were paying for","tidy",10,"Check three months of bank statements first. There's usually more than one.","Bank app"],
+["Back up your phone","tidy",20,"You've been meaning to for months. Start it and let it run.","Phone"],
+["Add this year to your CV while you still remember it","tidy",45,"Specific numbers and outcomes, not job descriptions.","Computer"],
+["Sort out your downloads folder, all of it","tidy",30,"Sort by size first and delete the biggest things you don't recognise.","Computer"],
+["List everything you're avoiding, then do the smallest one","tidy",15,"Write the whole list out. Writing it usually shrinks the pile on its own.","Anything to write on"],
+["Water your plants and pull off the dead leaves","tidy",10,"Check the soil with a finger first. Overwatering kills far more plants than neglect.","Plants"],
+["Plan your meals for the next three days","tidy",20,"Check what you already have before you write the shopping list.","Anything to write on"],
+["Fix one small broken thing you've been stepping around","tidy",30,"The loose handle, the dead bulb, the drawer that sticks. Pick one and finish it.","Tools"],
+["Set up an automatic transfer to savings","tidy",15,"Any amount at all. The automation matters more than the number.","Bank app"],
+["Book the appointment you've been putting off","tidy",10,"Dentist, doctor, car, haircut. Just book it — you don't have to go today.","Phone"],
+["Write a packing list template you can reuse forever","tidy",15,"Organise it by category, not by day. Save it somewhere you'll find it again.","Notes app"],
+["Get your desktop down to zero icons","tidy",15,"One folder called Desktop Archive plus a proper sort. Ten minutes for permanent relief.","Computer"],
+["Check the expiry dates on everything in your cupboards","tidy",20,"Move whatever's closest to expiring to the front and plan a meal around it.","Cupboards"],
+["Change your password on the three accounts that matter most","tidy",20,"Email first — it's the key to everything else. Use a password manager if you have one.","Computer"],
+["Sort your bookmarks into folders that make sense","tidy",20,"Delete anything you haven't opened in a year. That will be most of them.","Computer"],
+["Write down every recurring payment leaving your account","tidy",20,"Three months of statements. Total it up. The number is usually a surprise.","Bank app"],
+["Wipe down the light switches, handles and remotes","tidy",15,"The things everybody touches and nobody cleans.","Cloth, spray"],
+["Sharpen every knife in the kitchen","tidy",20,"Even a cheap pull-through beats a blunt blade. Test on paper afterwards.","A sharpener"],
+["Empty your bag or pockets and put everything back where it lives","tidy",5,"Everything out. Most of it doesn't go back in.","Your bag"],
+["Write down the one thing you must do tomorrow","tidy",5,"One. Not a list. Put it where you'll see it first thing in the morning.","Anything to write on"],
+["Clear every notification badge on your phone","tidy",5,"Then turn off notifications for anything that wasn't worth the badge.","Phone"],
+["Delete the three apps you haven't opened in a month","tidy",5,"Check your screen time to find them. Be honest about which ones are next.","Phone"],
+["Defrost, wipe out and restock your fridge","tidy",45,"Everything out, shelves washed, expired binned, restocked with the oldest at the front.","Cloth, bin bag"],
+["Photograph everything valuable you own for insurance","tidy",30,"Serial numbers where they exist. Store the photos somewhere that isn't your house.","Phone"],
+["Walk ten minutes in a direction you've never walked","out",20,"Pick the direction you never go in. Ten minutes out, ten minutes back.","Shoes"],
+["Get on a bus and get off somewhere you've never been","out",60,"Any route. Choose a stop that looks interesting and walk from there.","Fare"],
+["Find the highest point you can reach on foot","out",60,"A hill, a car park roof, a bridge. Look out from it for five minutes before you leave.","Shoes"],
+["Go to a library and leave with something you didn't plan on","out",45,"Go to a section you never visit. Take the third book that looks interesting.","Library card"],
+["Walk the entire length of one street","out",30,"Pick a long one. End to end, no shortcuts.","Shoes"],
+["Photograph five things that are the same colour","out",20,"Choose the colour before you leave. It changes how you see the whole walk.","Phone"],
+["Sit on a bench for fifteen minutes and watch people","out",20,"No phone. Try to guess where each person is going.","A bench"],
+["Walk to the nearest water","out",45,"River, canal, lake, sea, fountain — whatever's closest. Stay ten minutes when you arrive.","Shoes"],
+["Walk into a cafe you've never entered and order the strangest thing on the menu","out",30,"The item you'd normally skip straight past.","Money"],
+["Walk without headphones and name every sound you hear","out",20,"Count them as you go. Aim for twenty distinct sounds.","Shoes"],
+["Go somewhere on foot at sunrise","out",45,"Look up the time and set an alarm. Everywhere is different at that hour.","Alarm, shoes"],
+["Pick up litter for ten minutes wherever you are","out",15,"Take a bag. Ten minutes makes a visible difference to one street.","Bag, gloves"],
+["Go to a charity shop with a strict ten-pound limit","out",45,"Books and kitchenware are where the value is. Set the limit before you walk in.","Money"],
+["Find the oldest building within walking distance","out",45,"Look for date stones, plaques and changes in the brickwork. Then look up what you found.","Shoes, phone"],
+["Ride a bike somewhere you've never ridden","out",60,"Check the route first for a path that avoids the main roads.","A bike"],
+["Sit outside and sketch the building across the street","out",30,"Rough shapes first, windows last. Nobody will look at you as much as you think.","Paper, pen"],
+["Walk a route you normally drive","out",45,"You'll notice at least five things you've driven past a hundred times.","Shoes"],
+["Go stargazing away from the streetlights","out",60,"Give your eyes twenty minutes to adjust, and don't check your phone — it resets them.","Clear sky"],
+["Find a market and browse without buying anything","out",45,"Leave your card at home if you don't trust yourself.","Shoes"],
+["Go to a gallery, look at three things properly, then leave","out",60,"Three works, five minutes each. Far better than an hour walking past forty.","Entry"],
+["Take a photo from the same spot every hour for a day","out",120,"Mark the spot. Same framing every time. The light does all the work.","Phone"],
+["Walk to the furthest point you can still get home from on foot","out",120,"Check the map before you go. Bring water.","Water, shoes"],
+["Eat lunch somewhere outdoors you've never eaten","out",45,"Bring it with you rather than buying there. Find the spot first.","Lunch"],
+["Step outside and stand still for five minutes","out",5,"No phone, no walking. Just outside.","Nothing"],
+["Walk around the block once","out",5,"That's the whole task. Go now.","Shoes"],
+["Go outside and find the loudest sound you can hear","out",5,"Then find the quietest. Both take longer than you'd think.","Nothing"],
+["Find a tree you'd want to climb and assess it honestly","out",20,"Look for a low first branch and a trunk you can get your arms around.","Shoes"],
+["Go to the place in your city that tourists visit and you don't","out",90,"Everyone has one. Go, and go properly.","Money"],
+["Follow a footpath sign you've always ignored","out",60,"Check where it comes out first if you'd rather not get lost.","Shoes, phone"],
+["Watch a sunrise or sunset somewhere you never have","out",45,"Look up the time, arrive fifteen minutes early, and stay until it's over.","Shoes"],
+
+["Listen to the number one song from the year you were born","music",10,"Then the number one from every fifth year after it. Listen to the sound change.","Music app"],
+["Make a playlist of songs that all start with the same letter","music",15,"Twenty minimum. It forces you deep into your own library.","Music app"],
+["Learn the words to a song you only half know","music",20,"Read the lyrics first, then sing along three times. Most of what you thought was wrong.","Music, lyrics"],
+["Listen to the album people have been telling you to listen to for years","music",45,"Start to finish, no skipping, no second screen.","Music app"],
+["Find three new artists in a genre you never listen to","music",30,"Start from a best-of list for the genre, then follow the related artists.","Music app"],
+["Learn one riff on any instrument","music",45,"Even if you don't play. Search 'easy guitar riff for beginners' or the piano equivalent.","Instrument, video"],
+["Make a playlist for a specific mood and name it properly","music",15,"Not chill. Something like walking home at 2am, not in a bad way.","Music app"],
+["Listen to a song you loved at fourteen","music",10,"The whole thing. Then decide honestly whether it holds up.","Music app"],
+["Find out what a song you know by heart is actually about","music",15,"Read the lyrics properly, then the story behind them. It's rarely what you assumed.","Internet"],
+["Make a playlist for someone else","music",20,"Twelve songs, deliberately ordered. Send it with one sentence about why.","Music app"],
+["Listen to music from a country you know nothing about","music",30,"Search the country plus 'popular music' and give three artists a proper listen.","Music app"],
+["Tap out a rhythm until you can hold it steady","music",15,"Pick a simple pattern and use a metronome app. Steady is much harder than fast.","Metronome app"],
+["Sing something loudly with nobody home","music",10,"Full volume. The physiological effect is real and immediate.","Music"],
+["Listen to the same song by three different artists","music",20,"Find a well-covered song. Notice what each version chooses to change.","Music app"],
+["Learn to hear the bassline in songs you already know","music",20,"Play something familiar and follow only the bass. Once you can, you can't stop.","Headphones"],
+["Make a playlist that tells a story in order","music",30,"Ten songs with a beginning, a middle and an end. The order carries it.","Music app"],
+["Listen to a classical piece with the programme notes open","music",30,"Read what it's supposed to be about first. It changes what you hear.","Music, internet"],
+["Play one song on a kazoo, a comb, or anything to hand","music",20,"Any object that makes a note. Get through one full verse.","Any object"],
+["Find the oldest recording you can of a song you know","music",20,"Many standards go back a century. The earliest version is usually unrecognisable.","Internet"],
+["Make a playlist of songs under two minutes","music",15,"Thirty of them. It's a completely different listening experience.","Music app"],
+["Listen to an album on headphones with the lights off","music",45,"You will hear things in it you've never heard before.","Headphones"],
+["Learn the difference between two genres you can't tell apart","music",20,"House and techno. Ska and reggae. Find three examples of each and compare them directly.","Music app"],
+["Write your own lyrics to a tune you know","music",30,"Keep the melody, replace every word. Make it about your week.","Anything to write on"],
+["Work out what instruments are actually in your favourite song","music",20,"Listen four times, once per layer. Then look up the credits.","Headphones"],
+["Listen to a live version of a song you only know from the record","music",15,"Notice what they can't reproduce and what they do instead.","Music app"],
+["Make a playlist of songs you'd be embarrassed to admit you love","music",20,"Keep it private if you must. Play it loudly.","Music app"],
+["Learn to clap on the two and the four","music",10,"Play any song and clap on beats two and four, not one and three. That's the whole difference.","Music"],
+["Follow one artist's whole discography in order for an hour","music",60,"First album to last. You can hear them working things out in real time.","Music app"],
+["Find the song that your favourite song sampled","music",15,"Search the track on a sample database. Almost everything is built on something else.","Internet"],
+["Record yourself singing or playing, then listen back","music",20,"It will be uncomfortable. It's also the fastest way to get better.","Phone"],
+
+["Try to balance a spoon on your nose","silly",5,"Breathe out and tilt your head back slightly. Warming the spoon on your nose first helps.","A spoon"],
+["Name ten countries starting with the same letter","silly",10,"No looking anything up. B and S are easy. Try M.","Nothing"],
+["Invent a dance move and give it a ridiculous name","silly",5,"Do it three times so you can repeat it, then teach it to someone.","Space"],
+["Type the alphabet as fast as you can","silly",5,"Time yourself, three attempts. Under four seconds is respectable.","Keyboard, timer"],
+["Make up a tongue twister and say it three times fast","silly",10,"Pick one consonant sound and overload the sentence with it.","Nothing"],
+["Speak only in questions for ten minutes","silly",10,"With whoever's around. Yes, it's annoying. That's the point.","Another person"],
+["Rank every pasta shape from best to worst and defend it","silly",15,"Write the list out. Sauce-holding capacity is a legitimate criterion.","Anything to write on"],
+["Invent an ice cream flavour and describe it in excessive detail","silly",10,"Base, inclusions, swirl, texture, and the name printed on the tub.","Anything to write on"],
+["Give every object on your desk a name and a personality","silly",10,"Write them down and establish which two of them are enemies.","Anything to write on"],
+["Write your name ten times with your non-dominant hand","silly",5,"Watch it get slightly less terrible each time.","Paper, pen"],
+["Invent a conspiracy theory about something completely harmless","silly",15,"Pizza crusts. Traffic cones. Build the whole case, including the cover-up.","Anything to write on"],
+["Do an impression of someone you live with and get caught","silly",5,"Voice, posture, and one catchphrase. Commit fully.","Another person"],
+["Make up facts about a random object and state them confidently","silly",10,"Pick the object, invent three facts, deliver them without smiling.","Another person"],
+["Try to fold a shirt in under five seconds","silly",10,"Search the Japanese two-pinch fold. It is genuinely possible.","A shirt"],
+["Design your own flag and explain every element of it","silly",20,"Every colour and shape has to mean something. Write the explanation out.","Paper, pen"],
+["Try to whistle and hum at the same time","silly",5,"It's possible. It sounds terrible.","Nothing"],
+["Give a talk to an empty room about something completely trivial","silly",15,"Full presenter voice, standing up. Fifteen minutes on the correct way to load a dishwasher.","An empty room"],
+["Try to draw a perfect circle freehand, twenty times","silly",10,"One fast motion from the shoulder, not the wrist. They get noticeably better.","Paper, pen"],
+["Come up with a band name for ten different genres","silly",15,"One each — death metal, folk, disco, and so on. Then rank them.","Anything to write on"],
+["Narrate five minutes of your life as a nature documentary","silly",5,"Full hushed voice. The subject approaches the fridge for the fourth time this hour.","Nothing"],
+["Stack coins into the tallest tower you can manage","silly",10,"Flat surface, steady hands. Count them before it falls over.","Coins"],
+["Say the alphabet backwards without stopping","silly",5,"Learn it in chunks of five from the end. A genuinely useful party trick.","Nothing"],
+["Try to lick your elbow","silly",5,"Confirm that it's impossible. Roughly one person in a thousand can do it.","Nothing"],
+["Have a full argument with yourself out loud about something trivial","silly",10,"Both sides. Switch chairs whenever you switch position.","Two chairs"],
+["Rename every room in your house","silly",10,"Write the new names on paper and stick them to the doors.","Paper, tape"],
+["Invent a new word and use it three times today","silly",10,"Define it properly first. See whether anyone asks about it.","Nothing"],
+["Try to hum a whole theme tune without going flat","silly",5,"Record it, then play the real one and compare. You'll be a semitone off.","Phone"],
+["Build the worst sandwich that is still technically edible","silly",15,"It has to be edible, and you have to eat one bite of it.","Ingredients"],
+["Do an entire task with your non-dominant hand","silly",15,"Brush your teeth, make tea, write a message. All of it, no cheating.","Nothing"],
+["Invent a national holiday and design its traditions","silly",20,"Date, name, food, activity, and the thing everyone complains about.","Anything to write on"],
+["Solve one chess puzzle","play",5,"Search 'daily chess puzzle'. Mate in two. Work it out fully before you look at the answer.","Internet"],
+["Name every board game you can think of in sixty seconds","play",5,"Write them down as you go. Most people stall at about twelve.","Timer, paper"],
+["Taste something you eat all the time, properly","cook",5,"Slowly, no phone. Notice the texture, the temperature, and where the flavour fades out.","Something to eat"],
+["Make a hot drink you have never made before","cook",5,"Anything in the cupboard you've been ignoring. Read the instructions on the packet for once.","Kettle"],
+["Play a song you have not heard in ten years","music",5,"Something you'd genuinely forgotten. Sit through the whole thing.","Music app"],
+["Find out what the number one song is right now and listen to it","music",5,"Whether you like it or not. Knowing what the mainstream sounds like is worth five minutes.","Music app"]
+];
+
+const PRESETS = [
+  ['Any', Infinity], ['5 min', 5], ['15 min', 15],
+  ['30 min', 30], ['1 hour', 60], ['2 hours', 120]
+];
+
+/* ═══ STATE ═══ */
+const savedKey = 'boredom-buster-saved-v1';
+
+function loadSaved() {
+  try {
+    const values = JSON.parse(localStorage.getItem(savedKey) || '[]');
+    return Array.isArray(values)
+      ? [...new Set(values.filter(i => Number.isInteger(i) && i >= 0 && i < A.length))]
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+function persistSaved() {
+  try { localStorage.setItem(savedKey, JSON.stringify(S.saved)); } catch {}
+}
+
+const S = {
+  kinds: new Set(Object.keys(KINDS)),
+  max: Infinity,
+  bag: [],
+  now: null,
+  saved: loadSaved(),
+  serial: 0
+};
+
+const $ = i => document.getElementById(i);
+const E = {
+  meter:$('meterFill'), serial:$('serial'), card:$('card'),
+  kind:$('kind'), dur:$('dur'), task:$('task'), how:$('how'), needs:$('needs'),
+  save:$('save'), copy:$('copy'), next:$('next'), tally:$('tally'), reset:$('reset'),
+  kindBtn:$('kindBtn'), timeBtn:$('timeBtn'), savedBtn:$('savedBtn'),
+  scrim:$('scrim'), kinds:$('kinds'), kindTally:$('kindTally'),
+  presets:$('presets'), mins:$('mins'), timeTally:$('timeTally'),
+  savedList:$('savedList'), savedTally:$('savedTally'), toast:$('toast')
+};
+const SHEETS = { kind:$('sheetKind'), time:$('sheetTime'), saved:$('sheetSaved') };
+const slow = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ═══ HELPERS ═══ */
+const pool = () => {
+  const r = [];
+  for (let i = 0; i < A.length; i++)
+    if (S.kinds.has(A[i][1]) && A[i][2] <= S.max) r.push(i);
+  return r;
+};
+const countIn = k => A.filter(a => a[1] === k && a[2] <= S.max).length;
+const shortest = () => Math.min(...A.filter(a => S.kinds.has(a[1])).map(a => a[2]));
+
+const shuffle = a => {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = (Math.random() * (i + 1)) | 0;
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
+const refill = () => { S.bag = shuffle(pool()); };
+
+const dur = m => m >= 60
+  ? (m % 60 ? (m / 60).toFixed(1).replace('.0','') : m / 60) + ' hr' + (m >= 120 ? 's' : '')
+  : m + ' min';
+
+let tt;
+const toast = m => {
+  E.toast.textContent = m;
+  E.toast.classList.add('on');
+  clearTimeout(tt);
+  tt = setTimeout(() => E.toast.classList.remove('on'), 1700);
+};
+
+/* ═══ RENDER ═══ */
+function paintCard() {
+  const [t, k, m, how, need] = A[S.now];
+  E.card.classList.remove('void');
+  E.card.style.setProperty('--tint', tint(k));
+  E.kind.textContent = KINDS[k][0];
+  E.dur.textContent = dur(m);
+  E.task.textContent = t;
+  E.how.textContent = how;
+  E.needs.textContent = need;
+  E.serial.textContent = String(S.serial).padStart(3, '0');
+  E.save.setAttribute('aria-pressed', String(S.saved.includes(S.now)));
+}
+
+function paintVoid() {
+  S.now = null;
+  E.card.classList.add('void');
+  E.card.style.setProperty('--tint', 'var(--fg-3)');
+  E.kind.textContent = 'Nothing fits';
+  E.dur.textContent = '—';
+  E.how.textContent = '';
+  E.needs.textContent = '—';
+  E.save.setAttribute('aria-pressed', 'false');
+
+  if (!S.kinds.size) {
+    E.task.textContent = 'No kinds selected. Turn at least one back on.';
+  } else {
+    const s = shortest();
+    E.task.textContent = S.max < s
+      ? `Nothing that short. The quickest thing here takes ${s} minutes.`
+      : 'Nothing matches. Widen the filters.';
+  }
+}
+
+function paintStatus() {
+  const total = pool().length;
+  E.meter.style.width = (total ? S.bag.length / total * 100 : 0) + '%';
+  E.tally.textContent = total
+    ? `${S.bag.length} left of ${total}`
+    : `0 of ${A.length}`;
+
+  const nk = S.kinds.size, all = Object.keys(KINDS).length;
+  E.kindBtn.textContent = nk === all ? 'All kinds' : nk === 0 ? 'No kinds' : `${nk} kinds`;
+  E.kindBtn.classList.toggle('set', nk !== all);
+
+  E.timeBtn.textContent = S.max === Infinity ? 'Any length' : `Under ${dur(S.max)}`;
+  E.timeBtn.classList.toggle('set', S.max !== Infinity);
+
+  E.savedBtn.textContent = S.saved.length ? `Saved · ${S.saved.length}` : 'Saved';
+  E.savedBtn.classList.toggle('set', S.saved.length > 0);
+
+  E.next.disabled = total === 0;
+  E.kindTally.textContent = `${total} things`;
+  E.timeTally.textContent = `${total} things`;
+  E.savedTally.textContent = S.saved.length ? `${S.saved.length} saved` : 'Nothing saved';
+  [...E.kinds.children].forEach(b => b.querySelector('.ct').textContent = countIn(b.dataset.k));
+}
+
+function paintSaved() {
+  E.savedList.innerHTML = '';
+  if (!S.saved.length) {
+    const li = document.createElement('li');
+    li.className = 'blank';
+    li.textContent = 'Nothing saved yet. Tap the bookmark on anything you want to come back to.';
+    E.savedList.appendChild(li);
+    return;
+  }
+  S.saved.forEach(i => {
+    const [t, k, m] = A[i];
+    const li = document.createElement('li');
+    li.innerHTML =
+      `<span class="dot" style="background:${tint(k)}"></span>` +
+      `<span class="txt"><span class="t"></span><span class="s micro">${KINDS[k][0]} · ${dur(m)}</span></span>` +
+      `<button class="rm" aria-label="Remove">&#10005;</button>`;
+    li.querySelector('.t').textContent = t;
+    li.querySelector('.rm').onclick = () => {
+      S.saved = S.saved.filter(x => x !== i);
+      persistSaved();
+      paintSaved(); paintStatus();
+      if (S.now === i) E.save.setAttribute('aria-pressed', 'false');
+    };
+    E.savedList.appendChild(li);
+  });
+}
+
+/* ═══ ACTIONS ═══ */
+let swap = null;
+
+function next() {
+  if (!S.bag.length) refill();
+  if (!S.bag.length) { paintVoid(); paintStatus(); return; }
+
+  S.now = S.bag.pop();
+  S.serial++;
+  clearTimeout(swap);                 // a cancelled animation never reports back
+
+  const show = () => {
+    paintCard(); paintStatus();
+    if (slow) return;
+    E.card.classList.remove('leave', 'enter');
+    void E.card.offsetWidth;
+    E.card.classList.add('enter');
+  };
+
+  if (slow) return show();
+  E.card.classList.add('leave');
+  swap = setTimeout(show, 140);
+}
+
+function reFilter() {
+  refill();
+  if (!S.bag.length) { paintVoid(); paintStatus(); return; }
+  next();
+}
+
+function toggleSave() {
+  if (S.now === null) return;
+  const i = S.saved.indexOf(S.now);
+  i === -1 ? (S.saved.push(S.now), toast('Saved')) : (S.saved.splice(i, 1), toast('Removed'));
+  persistSaved();
+  E.save.setAttribute('aria-pressed', String(i === -1));
+  paintSaved(); paintStatus();
+}
+
+async function copy() {
+  if (S.now === null) return;
+  const [t, , , how] = A[S.now];
+  const text = `${t}\n\n${how}`;
+  try { await navigator.clipboard.writeText(text); toast('Copied'); }
+  catch {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.cssText = 'position:fixed;opacity:0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast('Copied'); } catch { toast('Copy failed'); }
+    ta.remove();
+  }
+}
+
+let open = null;
+function sheet(name) {
+  Object.values(SHEETS).forEach(s => s.classList.remove('on'));
+  open = name;
+  E.scrim.classList.toggle('on', !!name);
+  if (name) SHEETS[name].classList.add('on');
+}
+
+/* ═══ BUILD CONTROLS ═══ */
+Object.entries(KINDS).forEach(([k, [label]]) => {
+  const b = document.createElement('button');
+  b.className = 'kind-opt';
+  b.dataset.k = k;
+  b.style.setProperty('--tint', tint(k));
+  b.setAttribute('aria-pressed', 'true');
+  b.innerHTML = `<span class="dot"></span><span class="nm">${label}</span><span class="ct"></span>`;
+  b.onclick = () => {
+    S.kinds.has(k) ? S.kinds.delete(k) : S.kinds.add(k);
+    b.setAttribute('aria-pressed', String(S.kinds.has(k)));
+    reFilter();
+  };
+  E.kinds.appendChild(b);
+});
+
+function setTime(v) {
+  S.max = v;
+  [...E.presets.children].forEach(p =>
+    p.setAttribute('aria-pressed', String(+p.dataset.v === v || (v === Infinity && p.dataset.v === 'Infinity')))
+  );
+  reFilter();
+}
+
+PRESETS.forEach(([label, v]) => {
+  const b = document.createElement('button');
+  b.className = 'preset';
+  b.dataset.v = v;
+  b.textContent = label;
+  b.setAttribute('aria-pressed', String(v === Infinity));
+  b.onclick = () => { E.mins.value = ''; setTime(v); };
+  E.presets.appendChild(b);
+});
+
+function applyCustom() {
+  const v = parseInt(E.mins.value, 10);
+  if (!v || v < 1) { toast('Enter a number'); return; }
+  setTime(v);
+  toast(`Under ${dur(v)}`);
+}
+$('applyMins').onclick = applyCustom;
+E.mins.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); applyCustom(); } };
+
+$('kindAll').onclick  = () => { S.kinds = new Set(Object.keys(KINDS)); [...E.kinds.children].forEach(b => b.setAttribute('aria-pressed','true')); reFilter(); };
+$('kindNone').onclick = () => { S.kinds.clear(); [...E.kinds.children].forEach(b => b.setAttribute('aria-pressed','false')); reFilter(); };
+
+/* ═══ WIRING ═══ */
+E.reset.onclick = () => {
+  S.kinds = new Set(Object.keys(KINDS));
+  [...E.kinds.children].forEach(b => b.setAttribute('aria-pressed', 'true'));
+  E.mins.value = '';
+  setTime(Infinity);
+};
+
+E.next.onclick = next;
+E.save.onclick = toggleSave;
+E.copy.onclick = copy;
+E.kindBtn.onclick  = () => sheet('kind');
+E.timeBtn.onclick  = () => sheet('time');
+E.savedBtn.onclick = () => sheet('saved');
+E.scrim.onclick = () => sheet(null);
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => sheet(null));
+
+document.addEventListener('keydown', e => {
+  if (e.target.matches('input, textarea')) return;
+  if (e.key === 'Escape') return sheet(null);
+  if (open) return;
+  if (e.code === 'Space') {
+    if (document.activeElement?.tagName === 'BUTTON') return;
+    e.preventDefault();
+    if (!E.next.disabled) next();
+  }
+  if (e.key === 's' || e.key === 'S') toggleSave();
+});
+
+/* ═══ INIT ═══ */
+refill();
+next();
+paintSaved();
+</script>
+</body>
+</html>
