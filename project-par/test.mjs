@@ -71,6 +71,22 @@ test('Impact figures, venues, email addresses and social links match Project Par
   }
 });
 
+test('Each centre links to its own map and enquiry, and support options open distinct drafts', () => {
+  const home = html['index.html'];
+  for (const [centre, street] of [['thornhill', '7755 Bayview Avenue'], ['angus', '3990 Major Mackenzie Drive East']]) {
+    const card = home.split('id="' + centre + '">')[1].split('</article>')[0];
+    const href = card.match(/href="(https:\/\/www\.google\.com\/maps\/search\/[^"]+)"/)[1];
+    const map = new URL(href.replaceAll('&amp;', '&'));
+    assert.ok(map.searchParams.get('query').includes(street));
+    assert.ok(card.includes('href="contact.html?topic=' + centre + '"'));
+  }
+  const support = home.split('id="support-title"')[1].split('</section>')[0];
+  for (const action of ['volunteer', 'donate']) {
+    assert.ok(support.includes('href="contact.html?topic=' + action + '"'));
+    assert.ok(html['contact.html'].includes('data-topic="' + action + '"'));
+  }
+});
+
 test('No credential files, temporary document links or common tracking scripts', () => {
   for (const file of files) {
     assert.doesNotMatch(file, /(?:^|\/)(?:\.env\b|\.npmrc|credentials\.json|id_rsa)|\.(pem|p12|key)$/i);

@@ -3,6 +3,8 @@
   const topic = document.querySelector("#topic");
   const to = document.querySelector("#to");
   const message = document.querySelector("#message");
+  const counter = document.querySelector("#draft-count");
+  const draftLimit = 800;
   const status = document.querySelector("#draft-status");
   const copyStatus = document.querySelector("#copy-status");
   const prompts = {
@@ -21,15 +23,25 @@
     clearFeedback();
   }
   function clearFeedback() {
+    const length = message.value.length;
+    counter.textContent = `${length} of ${draftLimit} characters`;
+    counter.classList.toggle("over-limit", length > draftLimit);
     message.removeAttribute("aria-invalid");
     status.classList.remove("error");
     status.textContent = "";
   }
-  function validate() {
-    if (message.value.trim()) return true;
+  function validate(forEmail = false) {
+    clearFeedback();
+    let error;
+    if (!message.value.trim()) {
+      error = "Enter a message first.";
+    } else if (forEmail && message.value.length > draftLimit) {
+      error = `Shorten your draft to ${draftLimit} characters or copy the full message into your email app.`;
+    }
+    if (!error) return true;
     message.setAttribute("aria-invalid", "true");
     status.classList.add("error");
-    status.textContent = "Enter a message first.";
+    status.textContent = error;
     message.focus();
     return false;
   }
@@ -66,7 +78,7 @@
   });
   form.addEventListener("submit", event => {
     event.preventDefault();
-    if (!validate()) return;
+    if (!validate(true)) return;
     const subject = "Project Par – " + topic.selectedOptions[0].text;
     const body = message.value.trim().replaceAll("\n", "\r\n");
     status.textContent = `Send the draft in your email app. If it didn’t open, copy your message and email ${to.value}.`;
