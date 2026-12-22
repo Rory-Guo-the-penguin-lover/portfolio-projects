@@ -66,7 +66,7 @@ test('Impact figures, venues, email addresses and social links match Project Par
   for (const address of ['scj.lim10@gmail.com', 'projectpar88@gmail.com']) {
     assert.ok(html['contact.html'].includes('mailto:' + address), address);
   }
-  for (const profile of ['instagram.com/project.par', 'linkedin.com/company/project-par-npo', 'facebook.com/']) {
+  for (const profile of ['instagram.com/project.par', 'linkedin.com/company/project-par-npo', 'facebook.com/profile.php?id=61591475175412']) {
     assert.ok(html['socials.html'].includes(profile), profile);
   }
 });

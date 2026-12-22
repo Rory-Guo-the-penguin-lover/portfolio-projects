@@ -82,7 +82,7 @@ html:has(.photo-viewer[open]) {
 }
 
 .photo-viewer .photo-count {
-  color: #ddf59d;
+  color: #f7e583;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -112,15 +112,15 @@ html:has(.photo-viewer[open]) {
 }
 
 .photo-viewer button:focus-visible {
-  outline: 3px solid #ddf59d;
+  outline: 3px solid #f7e583;
   outline-offset: 3px;
 }
 
 @media (hover: hover) {
   .photo-viewer button:hover {
     color: #102e22;
-    border-color: #ddf59d;
-    background: #ddf59d;
+    border-color: #f7e583;
+    background: #f7e583;
   }
 }
 

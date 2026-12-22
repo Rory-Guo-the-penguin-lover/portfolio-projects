@@ -30,8 +30,14 @@
   let current = -1;
   function highlight() {
     let active = 0;
+    let closest = -Infinity;
+    const threshold = header.offsetHeight + 45;
     sections.forEach((section, i) => {
-      if (section.getBoundingClientRect().top <= header.offsetHeight + 45) active = i;
+      const top = section.getBoundingClientRect().top;
+      if (top <= threshold && top >= closest) {
+        active = i;
+        closest = top;
+      }
     });
     if (current === active) return;
     links[current]?.removeAttribute("aria-current");
@@ -53,14 +59,13 @@
     slides[index].hidden = true;
     index = (index + step + slides.length) % slides.length;
     const slide = slides[index];
-    const photo = slide.querySelector("img");
-    if (photo.dataset.src && !photo.hasAttribute("src")) photo.src = photo.dataset.src;
     slide.hidden = false;
     count.textContent = String(index + 1).padStart(2, "0");
     controls.style.setProperty("--progress", ((index + 1) / slides.length) * 100 + "%");
     status.textContent = `Slide ${index + 1} of ${slides.length}. ${slide.querySelector("h1, h2").innerText.replaceAll("\n", " ")}`;
   }
   controls.hidden = false;
+  links[0].addEventListener("click", () => show(-index));
   previous.addEventListener("click", () => show(-1));
   next.addEventListener("click", () => show(1));
   controls.addEventListener("keydown", event => {
