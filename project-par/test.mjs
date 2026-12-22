@@ -1,0 +1,81 @@
+// Run with node --test test.mjs. All checks are offline.
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { test } from 'node:test';
+
+const root = new URL('./', import.meta.url);
+const read = file => readFileSync(new URL(file, root), 'utf8');
+const files = new Set(readdirSync(root, { recursive: true }).map(path => path.replaceAll('\\', '/')));
+const pages = ['index.html', 'contact.html', 'socials.html'];
+const html = Object.fromEntries(pages.map(page => [page, read(page)]));
+const ids = new Map();
+
+for (const page of pages) {
+  const names = [...html[page].matchAll(/\sid=["']([^"']+)["']/gi)].map(match => match[1]);
+  ids.set(page, new Set(names));
+  test(page + ' has unique IDs, valid labels and alt attributes', () => {
+    assert.equal(ids.get(page).size, names.length, 'Duplicate ID');
+    for (const [, refs] of html[page].matchAll(/\s(?:aria-labelledby|aria-describedby|aria-controls|for)=["']([^"']+)["']/gi)) {
+      for (const id of refs.split(/\s+/)) assert.ok(ids.get(page).has(id), 'Missing ID ' + id);
+    }
+    for (const [img] of html[page].matchAll(/<img\b[^>]*>/gi)) assert.match(img, /\salt=["']/i);
+  });
+}
+
+function checkLink(source, href) {
+  const target = new URL(href, new URL(source, root));
+  const file = decodeURIComponent(target.pathname.slice(root.pathname.length));
+  const message = source + ' links to ' + href;
+  assert.ok(href && href !== '#' && target.href.startsWith(root.href) && files.has(file), message);
+  if (target.hash) assert.ok(ids.get(file)?.has(decodeURIComponent(target.hash.slice(1))), message);
+  if (file === 'contact.html' && target.searchParams.has('topic')) {
+    const topic = target.searchParams.get('topic');
+    assert.ok(html[file].includes('value="' + topic + '"'), message);
+  }
+}
+
+test('Internal links, fragments, scripts, images and fonts resolve with exact case', () => {
+  for (const page of pages) {
+    for (const [, attr, href] of html[page].matchAll(/\s(href|src|data-src)=["']([^"']*)["']/gi)) {
+      if (attr === 'href' && /^(https:|mailto:)/i.test(href)) continue;
+      checkLink(page, href);
+    }
+  }
+  for (const file of files) {
+    if (!file.endsWith('.css')) continue;
+    for (const [, url] of read(file).matchAll(/url\(\s*["']?([^"')\s]+)/gi)) checkLink(file, url);
+  }
+});
+
+test('All 30 supplied photos are available as local WebP images', () => {
+  for (const [group, count] of Object.entries({ par: 6, thornhill: 13, angus: 11 })) {
+    assert.ok(html['index.html'].includes('data-gallery="' + group + '"'), group);
+    for (let i = 1; i <= count; i++) {
+      const path = 'assets/' + group + '-' + i + '.webp';
+      assert.ok(files.has(path), path);
+      assert.equal(readFileSync(new URL(path, root)).toString('ascii', 8, 12), 'WEBP', path);
+    }
+  }
+});
+
+test('Impact figures, venues, email addresses and social links match Project Par', () => {
+  const home = html['index.html'].replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
+  for (const fact of ['2026', '$3,000', '60+', '30+', 'Thornhill Community Centre', 'Angus Glen Community Centre']) {
+    assert.ok(home.includes(fact), fact);
+  }
+  for (const address of ['scj.lim10@gmail.com', 'projectpar88@gmail.com']) {
+    assert.ok(html['contact.html'].includes('mailto:' + address), address);
+  }
+  for (const profile of ['instagram.com/project.par', 'linkedin.com/company/project-par-npo', 'facebook.com/']) {
+    assert.ok(html['socials.html'].includes(profile), profile);
+  }
+});
+
+test('No credential files, temporary document links or common tracking scripts', () => {
+  for (const file of files) {
+    assert.doesNotMatch(file, /(?:^|\/)(?:\.env\b|\.npmrc|credentials\.json|id_rsa)|\.(pem|p12|key)$/i);
+    if (/\.(html|js|css|svg)$/.test(file)) {
+      assert.doesNotMatch(read(file), /docs-images-rt|docs\.google\.com\/document|googletagmanager\.com|google-analytics\.com|fbevents\.js|-----BEGIN [A-Z ]*PRIVATE KEY-----/i, file);
+    }
+  }
+});
