@@ -1,5 +1,6 @@
 # Portfolio projects
 
+- [Project Par](project-par/index.html) helps Markham families find free weekly youth golf programs, browse photos and contact the team.
 - [Boredom Buster](boredom-buster.html) picks activities by time and category. Saved ideas persist in the browser.
 - [Court Crusher](court-crusher.html) is an interactive weekly workout planner with a [printable view](court-crusher-printable.html).
 - [Sleepy Sloth](sleepy-sloth.html) is a fictional student entrepreneurship landing page.
