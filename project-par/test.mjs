@@ -71,6 +71,22 @@ test('Impact figures, venues, email addresses and social links match Project Par
   }
 });
 
+test('Team credits stay together on the homepage with a volunteer link and no portraits', () => {
+  const team = html['index.html'].split('id="team"')[1].split('</section>')[0].replaceAll('&nbsp;', ' ');
+  for (const [role, people] of [
+    ['Project leads', ['Jessica Gu', 'Ronnie Song', 'Stella Lim']],
+    ['Director of Media and Technology', ['Rory Guo']],
+    ['2026 volunteers', ['Minnah Lim', 'Aiden Kwon', 'Edward Zheng', 'Cattleya Zhai', 'Liam Lai']],
+    ['2026 coaches', ['Alexa Kim', 'Coach Sophia']]
+  ]) {
+    const group = team.split('<dt>' + role + '</dt>')[1].split('</dd>')[0];
+    for (const person of people) assert.ok(group.includes(person), person);
+  }
+  assert.doesNotMatch(team, /<img\b/);
+  assert.ok(team.includes('href="contact.html?topic=volunteer"'));
+  assert.equal(Object.values(html).join('').replaceAll('&nbsp;', ' ').split('Rory Guo').length, 2);
+});
+
 test('Each centre links to its own map and enquiry, and support options open distinct drafts', () => {
   const home = html['index.html'];
   for (const [centre, street] of [['thornhill', '7755 Bayview Avenue'], ['angus', '3990 Major Mackenzie Drive East']]) {

@@ -35,4 +35,6 @@ For a browser check, choose **Explore programs**, open a photo gallery, close it
 
 ## Content references
 
-Project Par supplied its current mission, 2026 totals, program descriptions and contact addresses. The [City of Markham](https://www.markham.ca/about-city-markham/news/news-releases/city-markham-welcomes-22-new-electric-vehicle-charging-stations) lists the centre addresses. [Coverage of the 2026 year-end celebration](https://www.52hrtt.com/th/n/w/info/D1782885237457) identifies the three project leads.
+Project Par supplied its current mission, 2026 totals, program descriptions and contact addresses. The [City of Markham](https://www.markham.ca/about-city-markham/news/news-releases/city-markham-welcomes-22-new-electric-vehicle-charging-stations) lists the centre addresses.
+
+The [team section](index.html#team) credits the three project leads and the volunteers and coaches named in [coverage of the 2026 celebration](https://www.52hrtt.com/th/n/w/info/D1782885237457). The [Angus Glen announcement](https://www.instagram.com/project.par/p/DWfOnXsDotW/) gives Alexa Kim’s full name. The 2026 credits acknowledge that season’s contributors. They do not establish the full current roster.

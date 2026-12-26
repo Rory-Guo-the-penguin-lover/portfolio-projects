@@ -140,7 +140,13 @@
     const { clientX: x, clientY: y } = event;
     if (x < left || x > right || y < top || y > bottom) viewer.close();
   });
-  viewer.addEventListener("close", () => launcher.focus({ preventScroll: true }));
+  viewer.addEventListener("close", () => {
+    // The native dialog usually restores focus before the close event fires.
+    // Only step in if focus was lost, so a quick Tab can reach the next link.
+    if (!viewer.open && document.activeElement === document.body) {
+      launcher.focus({ preventScroll: true });
+    }
+  });
 
   let touch;
   stage.addEventListener("touchstart", event => {
